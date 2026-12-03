@@ -11,213 +11,115 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
-          },
-          colors: {
-            copper: {
-              light: '#e8a87c',
-              DEFAULT: '#c87d4b',
-              dark: '#8c4f27',
-            },
-            pcb: {
-              bg: '#141517',
-              surface: '#1d1f23',
-              ledOff: '#8ea394',
-              ledOn: '#39ff14',
-              amber: '#ffb703',
-            }
           }
         }
       }
     };
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
-    /* Estilos específicos para la tarjeta PCB y efectos de iluminación LED */
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .no-select {
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    /* Textura metálica de cobre realista para el marco de la PCB */
+    /* Estética auténtica de placa electrónica PCB de cobre y máscara negra mate */
     .pcb-copper-frame {
-      background: linear-gradient(135deg, #d99363 0%, #b86c3a 35%, #dfa074 55%, #9d5628 85%, #c9804f 100%);
-      box-shadow:
-        0 20px 45px -10px rgba(0, 0, 0, 0.55),
-        inset 0 1px 1px rgba(255, 255, 255, 0.45),
-        inset 0 -2px 4px rgba(60, 25, 5, 0.6);
+      background: linear-gradient(135deg, #e5a97c 0%, #c87d4b 35%, #a85e32 70%, #d99b6c 100%);
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
-
     .pcb-board-matte {
-      background-color: #151618;
-      background-image:
-        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
-        linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.2) 100%);
-      background-size: 16px 16px, 100% 100%;
+      background: radial-gradient(circle at 50% 25%, #232326 0%, #141416 70%, #0d0d0f 100%);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-
-    /* Transiciones y brillo LED en el SVG */
     .pcb-trace {
-      stroke: #f3f4f6;
+      stroke: #f4f4f6;
+      stroke-width: 5.2;
       stroke-linecap: round;
       stroke-linejoin: round;
-      transition: stroke 0.15s ease, filter 0.15s ease, stroke-width 0.15s ease;
+      fill: none;
+      transition: stroke 0.22s ease, filter 0.22s ease;
     }
-
-    .pcb-trace.active-path {
+    .pcb-trace-active {
       stroke: #4ade80;
-      filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.85));
+      filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.85));
     }
-
-    .pcb-node-group {
-      cursor: pointer;
-      transition: transform 0.12s ease;
+    .pcb-pad-border {
+      fill: #18181b;
+      stroke: #f4f4f6;
+      stroke-width: 3.2;
+      transition: stroke 0.22s ease, filter 0.22s ease;
     }
-
-    .pcb-node-group:hover .pcb-silkscreen-border {
-      stroke: #93c5fd;
-    }
-
-    .pcb-led-pad {
-      fill: #8fa395;
-      stroke: #5a6b5f;
-      stroke-width: 1.5;
-      transition: fill 0.14s ease, filter 0.14s ease, stroke 0.14s ease;
-    }
-
-    /* Estado en recorrido (camino activo mientras se pulsa) */
-    .pcb-node-group.in-path .pcb-led-pad {
-      fill: #fde047;
-      stroke: #fef08a;
-      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9));
-    }
-
-    .pcb-node-group.in-path .pcb-letter {
-      fill: #fef08a;
-    }
-
-    /* Estado iluminado (letra confirmada o reproducida) */
-    .pcb-node-group.lit .pcb-led-pad {
-      fill: #39ff14;
-      stroke: #ffffff;
-      filter: drop-shadow(0 0 10px #39ff14) drop-shadow(0 0 20px #22c55e);
-    }
-
-    .pcb-node-group.lit .pcb-silkscreen-border {
+    .pcb-pad-border-active {
       stroke: #86efac;
-      filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.8));
+      filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.95));
     }
-
-    .pcb-node-group.lit .pcb-letter {
-      fill: #4ade80;
-      font-weight: 800;
-      filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.9));
+    .pcb-led-core {
+      fill: #98aa96;
+      transition: fill 0.18s ease, filter 0.18s ease;
     }
-
-    /* Estado objetivo en modo entrenamiento */
-    .pcb-node-group.target-hint .pcb-silkscreen-border {
-      stroke: #38bdf8;
-      stroke-dasharray: 3 2;
-      animation: pulseHint 1.2s infinite ease-in-out;
-    }
-
-    @keyframes pulseHint {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    /* Pulsador táctil en la base de la PCB */
-    .pcb-key-btn {
-      transition: transform 0.06s ease, box-shadow 0.06s ease;
-    }
-    .pcb-key-btn:active, .pcb-key-btn.pressed {
-      transform: scale(0.93);
-    }
-    .pcb-key-btn.pressed .key-cap {
+    .pcb-led-lit {
       fill: #39ff14;
-      filter: drop-shadow(0 0 12px #39ff14);
+      filter: url(#ledNeonGlow);
     }
-    .pcb-key-btn.pressed .key-wave {
-      stroke: #4ade80;
-      filter: drop-shadow(0 0 5px #4ade80);
+    .pcb-led-hint {
+      fill: #fbbf24;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95));
     }
-
-    /* Barra de progreso del temporizador de confirmación de letra */
-    .confirm-bar {
-      transition: width 0.05s linear;
+    .pcb-letter-label {
+      fill: #f4f4f6;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 20px;
+      user-select: none;
+      transition: fill 0.2s ease, filter 0.2s ease;
     }
-
-    /* Botones flotantes ergonómicos para pulgares en esquinas inferiores (móvil/tablet) */
+    .pcb-letter-lit {
+      fill: #4ade80;
+      filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.95));
+    }
+    .no-select {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    /* Botones flotantes invisibles para pulgares en esquinas inferiores (móvil/tablet) */
     .mobile-corner-key {
       touch-action: manipulation;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
-      transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.1s ease;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
     }
     .mobile-corner-key:active,
     .mobile-corner-key.active-press {
-      transform: scale(0.92);
-      box-shadow: 0 0 24px rgba(57, 255, 20, 0.55);
-    }
-
-    /* Scrollbar estilizada */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(156, 163, 175, 0.35);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(156, 163, 175, 0.55);
+      background: radial-gradient(circle at center, rgba(57, 255, 20, 0.16) 0%, transparent 72%);
+      border-color: rgba(57, 255, 20, 0.25);
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300 font-sans pb-28 lg:pb-0">
+<body class="bg-slate-100 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300 font-sans">
 
   <!-- ======================================================================= -->
-  <!-- MINI MENÚ COLAPSABLE EN LA ESQUINA SUPERIOR IZQUIERDA                   -->
+  <!-- MINI MENÚ MINIMALISTA (SOLO TRES RAYITAS) EN ESQUINA SUPERIOR IZQUIERDA  -->
   <!-- ======================================================================= -->
   <div id="topLeftMenuWrapper" class="fixed top-3 left-3 z-50 no-select">
-    <!-- Botón compacto flotante en esquina superior izquierda -->
     <button id="miniMenuToggleBtn" type="button" aria-expanded="false" aria-controls="miniMenuPopover"
-      title="Abrir menú principal y ajustes"
-      class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-slate-300/80 dark:border-zinc-700/80 shadow-lg hover:border-amber-500 transition">
-      <div class="w-6 h-6 rounded-lg pcb-copper-frame p-0.5 flex items-center justify-center shrink-0">
-        <div class="w-full h-full bg-zinc-900 rounded-[5px] flex items-center justify-center">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-        </div>
-      </div>
-      <!-- Icono hamburguesa / cerrar -->
-      <svg id="menuHamburgerIcon" class="w-5 h-5 text-slate-800 dark:text-zinc-100" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h12"/>
+      aria-label="Abrir menú" title="Menú"
+      class="w-10 h-10 rounded-full bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md border border-slate-300/70 dark:border-zinc-700/70 shadow-md hover:border-amber-500 transition flex items-center justify-center">
+      <svg id="menuHamburgerIcon" class="w-5 h-5 text-slate-800 dark:text-zinc-100" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
       </svg>
-      <svg id="menuCloseIcon" class="w-5 h-5 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <svg id="menuCloseIcon" class="w-5 h-5 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
       </svg>
-      <span id="miniMenuCurrentLabel" class="text-xs font-extrabold tracking-tight text-slate-800 dark:text-zinc-100 pr-0.5">
-        Menú • Práctica
-      </span>
     </button>
 
-    <!-- Panel desplegable (Popover) del mini menú -->
+    <!-- Panel desplegable del mini menú -->
     <div id="miniMenuPopover"
-      class="hidden mt-2 w-[305px] sm:w-[330px] max-h-[82vh] overflow-y-auto rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-slate-200 dark:border-zinc-800 shadow-2xl p-4 space-y-4 origin-top-left transition-all">
+      class="hidden mt-2 w-[300px] sm:w-[325px] max-h-[82vh] overflow-y-auto rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-slate-200 dark:border-zinc-800 shadow-2xl p-4 space-y-3.5 origin-top-left transition-all">
 
-      <!-- Cabecera interna del mini menú -->
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-2.5">
         <div>
           <div class="text-xs font-extrabold tracking-tight">Entrenador Morse PCB</div>
@@ -229,31 +131,39 @@
         </div>
       </div>
 
-      <!-- Secciones de Navegación -->
+      <button id="goHomeScreenBtn" type="button"
+        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-sm hover:from-amber-500 hover:to-orange-500 transition">
+        <span>🏠 Pantalla Principal (Estudio)</span>
+        <span class="text-[10px] opacity-90">Inicio</span>
+      </button>
+
       <div class="space-y-1">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">
-          Secciones
+          Modos en Tarjeta PCB
         </div>
-        <button data-tab="explorer" data-short="Práctica" class="tab-btn active w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition bg-amber-600 text-white shadow-sm">
-          <span>1. Tarjeta PCB &amp; Práctica</span>
-          <span class="text-[10px] opacity-85">LED</span>
+        <button data-tab="card-only" class="tab-btn active w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+          <span>Solo Tarjeta PCB (Limpia)</span>
+          <span class="text-[10px] opacity-80">PCB</span>
         </button>
-        <button data-tab="training" data-short="Academia" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
-          <span>2. Academia y 4 Niveles</span>
-          <span class="text-[10px] text-emerald-500">Retos</span>
+        <button data-tab="explorer" class="tab-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <span>Consola de Práctica en Vivo</span>
+          <span class="text-[10px] text-emerald-500">LED</span>
         </button>
-        <button data-tab="translator" data-short="Traductor" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
-          <span>3. Traductor Texto ↔ Morse</span>
-          <span class="text-[10px] text-amber-500">CW</span>
+        <button data-tab="training" class="tab-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <span>Academia y 4 Niveles</span>
+          <span class="text-[10px] text-amber-500">Retos</span>
         </button>
-        <button data-tab="guide" data-short="Historia y Guía" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
-          <span>4. Guía PCB, Historia y A-Z</span>
-          <span class="text-[10px] text-sky-500">Info</span>
+        <button data-tab="translator" class="tab-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <span>Traductor Texto ↔ Morse</span>
+          <span class="text-[10px] text-sky-500">CW</span>
+        </button>
+        <button data-tab="guide" class="tab-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <span>Historia y Tabla A–Z</span>
+          <span class="text-[10px] text-purple-500">Guía</span>
         </button>
       </div>
 
-      <!-- Interruptores Rápidos: Audio y Tema -->
-      <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200 dark:border-zinc-800">
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
         <button id="muteToggleBtn" type="button" title="Activar o silenciar sonido de telégrafo"
           class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 transition flex items-center justify-center gap-1.5 text-xs font-bold">
           <svg id="soundOnIcon" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -276,518 +186,536 @@
           <span id="themeBtnText">Claro</span>
         </button>
       </div>
-
-      <!-- Ajustes Rápidos dentro del Mini Menú -->
-      <div class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-zinc-800">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-600 dark:text-zinc-300">Modo de Pulsadores</span>
-          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-zinc-800 p-0.5 border border-slate-200 dark:border-zinc-700">
-            <button id="menuModeSingleBtn" type="button" class="px-2 py-1 rounded-md text-[10px] font-bold bg-white dark:bg-zinc-700 shadow-sm">
-              Único
-            </button>
-            <button id="menuModeDualBtn" type="button" class="px-2 py-1 rounded-md text-[10px] font-bold text-slate-500 dark:text-zinc-400">
-              • / —
-            </button>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-600 dark:text-zinc-300">Controles en Esquinas</span>
-          <button id="toggleCornerPadBtn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            Auto / Móvil
-          </button>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-slate-500 dark:text-zinc-400">Corte Raya (ms)</span>
-            <strong id="menuDashThresholdVal" class="font-mono text-amber-600 dark:text-amber-400">220 ms</strong>
-          </div>
-          <input id="menuDashThresholdSlider" type="range" min="120" max="400" step="10" value="220" class="w-full accent-amber-600 h-1.5" />
-        </div>
-      </div>
     </div>
   </div>
 
-  <!-- CONTENIDO PRINCIPAL (con margen superior discreto para no chocar con el mini menú fijo) -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-16 pb-6">
-    <!-- Mensaje flotante / Notificación sin alert() -->
-    <div id="toastBanner" class="fixed top-3 right-3 z-50 max-w-xs sm:max-w-sm px-3.5 py-2.5 rounded-2xl shadow-xl bg-zinc-900 text-white dark:bg-zinc-800 border border-emerald-500/40 text-xs font-medium transform -translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
-      <span id="toastMessage">Notificación</span>
+  <!-- Mensaje flotante / Notificación sin alert() -->
+  <div id="toastBanner" class="fixed top-3 right-3 z-50 max-w-xs sm:max-w-sm px-3.5 py-2.5 rounded-2xl shadow-xl bg-zinc-900 text-white dark:bg-zinc-800 border border-emerald-500/40 text-xs font-medium transform -translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+    <span id="toastMessage">Notificación</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PANTALLA PRINCIPAL DE ESTUDIO Y CONFIGURACIÓN (VISTA DE INICIO)         -->
+  <!-- ======================================================================= -->
+  <section id="homeStudyScreen" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-14 pb-10 space-y-6">
+    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-lg relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Academia Interactiva de Telegrafía • PCB Dicotómica</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Aprende Código Morse con la Tarjeta Electrónica Interactiva
+          </h1>
+          <p class="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+            Estudia la lógica binaria del circuito, calibra la sensibilidad de tu telégrafo, repasa la historia y el alfabeto A–Z. Cuando estés listo, pulsa <strong>Iniciar Tarjeta PCB</strong> para practicar en pantalla limpia.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
+          <button id="startCardModeBtn" type="button"
+            class="px-6 py-4 rounded-2xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-900/25 active:scale-[0.98] transition flex items-center justify-center gap-2.5 cursor-pointer">
+            <span>⚡ INICIAR TARJETA PCB</span>
+          </button>
+          <button id="startWithConsoleBtn" type="button"
+            class="px-5 py-2.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 transition">
+            Abrir con Consola y Retos
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- DISEÑO DE DOS COLUMNAS EN ESCRITORIO: TARJETA PCB SIEMPRE ACCESIBLE -->
-    <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Configuración General -->
+    <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Configuración del Sistema</span>
+          <h2 class="text-lg font-bold">Ajustes de Pulsación, Sonido y Tema</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="homeThemeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
+            🌓 Cambiar Tema
+          </button>
+          <button id="homeAudioBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
+            🔊 Probar Tono CW
+          </button>
+        </div>
+      </div>
 
-      <!-- COLUMNA IZQUIERDA (5 cols en lg): TARJETA ELECTRÓNICA PCB INTERACTIVA -->
-      <section id="pcbColumn" class="lg:col-span-5 flex flex-col items-center">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-zinc-400">Umbral Raya (ms)</span>
+            <strong id="homeDashThresholdVal" class="font-mono text-amber-600 dark:text-amber-400">220 ms</strong>
+          </div>
+          <input id="homeDashThresholdSlider" type="range" min="120" max="400" step="10" value="220" class="w-full accent-amber-600" />
+          <p class="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">Pulsación más larga que este tiempo = Raya (—).</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-zinc-400">Pausa Confirmación</span>
+            <strong id="homeLetterPauseVal" class="font-mono text-emerald-600 dark:text-emerald-400">650 ms</strong>
+          </div>
+          <input id="homeLetterPauseSlider" type="range" min="350" max="1300" step="50" value="650" class="w-full accent-emerald-600" />
+          <p class="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">Silencio tras soltar para encender la letra.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-zinc-400">Tono de Audio (Hz)</span>
+            <strong id="homeToneFreqVal" class="font-mono text-sky-600 dark:text-sky-400">650 Hz</strong>
+          </div>
+          <input id="homeToneFreqSlider" type="range" min="400" max="950" step="25" value="650" class="w-full accent-sky-600" />
+          <p class="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">Frecuencia del oscilador telegráfico.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex flex-col justify-between">
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-zinc-400">Modo de Esquinas</span>
+            <span class="font-mono text-[11px] font-bold text-emerald-500">Invisibles</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="homeModeSingleBtn" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-600 text-white">
+              Único (• / —)
+            </button>
+            <button id="homeModeDualBtn" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+              Izq • / Der —
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">En móvil pulsa las esquinas inferiores.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guía de Lectura + Historia -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <article class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Ingeniería del Árbol Dicotómico</span>
+        <h2 class="text-lg font-bold">¿Cómo funciona la Tarjeta Electrónica?</h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+          La tarjeta es un <strong>mapa binario visual</strong> que parte desde la <strong>antena superior</strong>:
+        </p>
+        <ul class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 space-y-1.5 leading-relaxed">
+          <li>• <strong>Hacia la IZQUIERDA:</strong> cada paso representa una <strong>RAYA (—)</strong> (T, M, O...).</li>
+          <li>• <strong>Hacia la DERECHA:</strong> cada paso representa un <strong>PUNTO (•)</strong> (E, I, S, H...).</li>
+          <li>• <strong>LED Circular:</strong> indica que la letra termina en <strong>PUNTO (•)</strong>.</li>
+          <li>• <strong>LED Rectangular:</strong> indica que la letra termina en <strong>RAYA (—)</strong>.</li>
+        </ul>
+      </article>
+
+      <article class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Historia del Telégrafo</span>
+        <h2 class="text-lg font-bold">Samuel Morse, Alfred Vail y la Señal SOS</h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+          En <strong>1837</strong>, Samuel Morse y Alfred Vail crearon el telégrafo eléctrico. Vail estudió los tipos móviles de una imprenta para asignar los códigos más cortos a las letras más frecuentes: por eso la <strong>E</strong> es un solo punto (<code>•</code>) y la <strong>T</strong> una raya (<code>—</code>).
+        </p>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+          El <strong>24 de mayo de 1844</strong> se transmitió el primer mensaje oficial entre Washington y Baltimore. En 1906 se adoptó <strong>SOS (• • • — — — • • •)</strong> por ser un patrón continuo e inconfundible entre interferencias de radio.
+        </p>
+      </article>
+    </div>
+
+    <!-- Tabla Interactiva Completa A-Z en Pantalla Principal -->
+    <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold">Alfabeto Morse Internacional (A – Z)</h2>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">Toca cualquier letra para escuchar su sonido telegráfico antes de entrar a la tarjeta.</p>
+        </div>
+        <button id="homeResetProgressBtn" type="button" class="text-xs text-rose-500 hover:underline font-semibold">
+          Reiniciar progreso (<span id="homeMasteredCount">0</span>/26)
+        </button>
+      </div>
+      <div id="homeAlphabetGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- PANTALLA ACTIVA DE LA TARJETA PCB (OCULTA AL INICIO HASTA DAR INICIAR)  -->
+  <!-- ======================================================================= -->
+  <main id="pcbInteractiveScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-8 flex flex-col justify-center">
+    <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+      <!-- COLUMNA DE LA TARJETA ELECTRÓNICA PCB -->
+      <section id="pcbColumn" class="lg:col-span-12 flex flex-col items-center justify-center">
         <div class="w-full max-w-[400px] pcb-copper-frame p-3 sm:p-3.5 rounded-[26px] select-none no-select">
           <div class="pcb-board-matte rounded-[18px] p-2 sm:p-3 border border-amber-900/50 relative overflow-hidden">
             <!-- SVG INTERACTIVO DE LA TARJETA MORSE CODE -->
             <svg id="morsePcbSvg" viewBox="0 0 360 540" class="w-full h-auto block" role="img" aria-label="Tarjeta electrónica interactiva de Código Morse">
               <defs>
-                <!-- Gradiente metálico para el arillo del orificio superior derecho -->
-                <linearGradient id="holeRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f3c69f" />
-                  <stop offset="50%" stop-color="#b86b35" />
-                  <stop offset="100%" stop-color="#f0be93" />
-                </linearGradient>
-                <!-- Brillo suave para la antena -->
-                <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <filter id="ledNeonGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="4.5" result="blur1" />
+                  <feGaussianBlur stdDeviation="9" result="blur2" />
                   <feMerge>
-                    <feMergeNode in="blur" />
+                    <feMergeNode in="blur2" />
+                    <feMergeNode in="blur1" />
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
+                <radialGradient id="keyCapGrad" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#52525b" />
+                  <stop offset="65%" stop-color="#18181b" />
+                  <stop offset="100%" stop-color="#09090b" />
+                </radialGradient>
               </defs>
 
-              <!-- Orificio de llavero en esquina superior derecha -->
-              <circle cx="332" cy="24" r="15" fill="url(#holeRingGrad)" />
-              <circle cx="332" cy="24" r="10.5" fill="#18181b" stroke="#6b3e1d" stroke-width="1.5" />
+              <!-- Orificio superior derecho estilo llavero PCB -->
+              <circle cx="332" cy="24" r="14" fill="#d99b6c" />
+              <circle cx="332" cy="24" r="10.5" fill="#18181b" />
+              <circle cx="332" cy="24" r="8.5" fill="#f8fafc" />
 
-              <!-- Serigrafía superior: MORSE [Antena] CODE -->
-              <text x="82" y="34" text-anchor="middle" fill="#f3f4f6" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="22" letter-spacing="2">MORSE</text>
-              <text x="256" y="34" text-anchor="middle" fill="#f3f4f6" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="22" letter-spacing="2">CODE</text>
+              <!-- Título superior serigrafiado -->
+              <text x="82" y="34" text-anchor="middle" fill="#f4f4f6" font-family="'JetBrains Mono', monospace" font-size="22" font-weight="700" letter-spacing="2">MORSE</text>
+              <text x="255" y="34" text-anchor="middle" fill="#f4f4f6" font-family="'JetBrains Mono', monospace" font-size="22" font-weight="700" letter-spacing="2">CODE</text>
 
-              <!-- Etiquetas laterales de ayuda sutil -->
-              <text x="34" y="49" text-anchor="middle" fill="#9ca3af" font-family="'Inter', sans-serif" font-weight="600" font-size="8.5" letter-spacing="0.8">RAYAS (—)</text>
-              <text x="304" y="49" text-anchor="middle" fill="#9ca3af" font-family="'Inter', sans-serif" font-weight="600" font-size="8.5" letter-spacing="0.8">PUNTOS (•)</text>
-
-              <!-- Símbolo de Antena Central -->
-              <g id="antennaGroup" stroke="#f3f4f6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="150,35 186,35 168,53" />
-                <line x1="168" y1="35" x2="168" y2="82" />
+              <!-- Antena central -->
+              <g id="pcbAntennaGroup">
+                <polygon points="145,28 183,28 164,48" fill="none" stroke="#f4f4f6" stroke-width="2.5" stroke-linejoin="round" />
+                <line x1="164" y1="28" x2="164" y2="76" stroke="#f4f4f6" stroke-width="4.2" stroke-linecap="round" />
               </g>
 
-              <!-- CAPA 1: PISTAS DEL CIRCUITO IMPRESO (TRAZAS BLANCAS Y ACTIVAS) -->
-              <g id="pcbTracesLayer" stroke-width="4.5" fill="none">
-                <!-- Tronco principal horizontal desde la antena (168, 82) -->
-                <!-- Izquierda: Antena -> T (122,82) -->
-                <line id="trace-T" class="pcb-trace" x1="168" y1="82" x2="122" y2="82" />
-                <!-- T (122,82) -> M (78,82) -->
-                <line id="trace-M" class="pcb-trace" x1="122" y1="82" x2="78" y2="82" />
-                <!-- M (78,82) -> O (34,82) -->
-                <line id="trace-O" class="pcb-trace" x1="78" y1="82" x2="34" y2="82" />
+              <!-- Capa de pistas del circuito -->
+              <g id="pcbTracesLayer">
+                <path id="trace-root-left" class="pcb-trace" d="M 164 76 L 122 76" />
+                <path id="trace-T-M" class="pcb-trace" d="M 122 76 L 78 76" />
+                <path id="trace-M-O" class="pcb-trace" d="M 78 76 L 34 76" />
+                <path id="trace-M-G" class="pcb-trace" d="M 78 76 L 78 134" />
+                <path id="trace-G-Q" class="pcb-trace" d="M 78 134 L 34 134" />
+                <path id="trace-G-Z" class="pcb-trace" d="M 78 134 L 78 192" />
+                <path id="trace-T-N" class="pcb-trace" d="M 122 76 L 122 252" />
+                <path id="trace-N-K" class="pcb-trace" d="M 122 252 L 78 252" />
+                <path id="trace-K-Y" class="pcb-trace" d="M 78 252 L 34 252" />
+                <path id="trace-K-C" class="pcb-trace" d="M 78 252 L 78 310" />
+                <path id="trace-N-D" class="pcb-trace" d="M 122 252 L 122 370" />
+                <path id="trace-D-X" class="pcb-trace" d="M 122 370 L 78 370" />
+                <path id="trace-D-B" class="pcb-trace" d="M 122 370 L 122 428" />
 
-                <!-- Derecha: Antena (168,82) -> E (204,82) -->
-                <line id="trace-E" class="pcb-trace" x1="168" y1="82" x2="204" y2="82" />
-                <!-- E (204,82) -> I (246,82) -->
-                <line id="trace-I" class="pcb-trace" x1="204" y1="82" x2="246" y2="82" />
-                <!-- I (246,82) -> S (288,82) -->
-                <line id="trace-S" class="pcb-trace" x1="246" y1="82" x2="288" y2="82" />
-                <!-- S (288,82) -> H (330,82) -->
-                <line id="trace-H" class="pcb-trace" x1="288" y1="82" x2="330" y2="82" />
-
-                <!-- Ramificaciones debajo de M (78,82) -->
-                <!-- M (78,82) -> G (78,142) -->
-                <line id="trace-G" class="pcb-trace" x1="78" y1="82" x2="78" y2="142" />
-                <!-- G (78,142) -> Q (34,142) -->
-                <line id="trace-Q" class="pcb-trace" x1="78" y1="142" x2="34" y2="142" />
-                <!-- G (78,142) -> Z (78,200) -->
-                <line id="trace-Z" class="pcb-trace" x1="78" y1="142" x2="78" y2="200" />
-
-                <!-- Ramificaciones debajo de T (122,82) -->
-                <!-- T (122,82) -> N (122,258) -->
-                <line id="trace-N" class="pcb-trace" x1="122" y1="82" x2="122" y2="258" />
-                <!-- N (122,258) -> K (78,258) -->
-                <line id="trace-K" class="pcb-trace" x1="122" y1="258" x2="78" y2="258" />
-                <!-- K (78,258) -> Y (34,258) -->
-                <line id="trace-Y" class="pcb-trace" x1="78" y1="258" x2="34" y2="258" />
-                <!-- K (78,258) -> C (78,318) -->
-                <line id="trace-C" class="pcb-trace" x1="78" y1="258" x2="78" y2="318" />
-                <!-- N (122,258) -> D (122,378) -->
-                <line id="trace-D" class="pcb-trace" x1="122" y1="258" x2="122" y2="378" />
-                <!-- D (122,378) -> X (78,378) -->
-                <line id="trace-X" class="pcb-trace" x1="122" y1="378" x2="78" y2="378" />
-                <!-- D (122,378) -> B (122,438) -->
-                <line id="trace-B" class="pcb-trace" x1="122" y1="378" x2="122" y2="438" />
-
-                <!-- Ramificaciones debajo de I (246,82) -->
-                <!-- I (246,82) -> U (246,142) -->
-                <line id="trace-U" class="pcb-trace" x1="246" y1="82" x2="246" y2="142" />
-                <!-- U (246,142) -> F (246,200) -->
-                <line id="trace-F" class="pcb-trace" x1="246" y1="142" x2="246" y2="200" />
-
-                <!-- Ramificación debajo de S (288,82) -->
-                <!-- S (288,82) -> V (288,142) -->
-                <line id="trace-V" class="pcb-trace" x1="288" y1="82" x2="288" y2="142" />
-
-                <!-- Ramificaciones debajo de E (204,82) -->
-                <!-- E (204,82) -> A (204,258) -->
-                <line id="trace-A" class="pcb-trace" x1="204" y1="82" x2="204" y2="258" />
-                <!-- A (204,258) -> R (246,258) -->
-                <line id="trace-R" class="pcb-trace" x1="204" y1="258" x2="246" y2="258" />
-                <!-- R (246,258) -> L (292,258) -->
-                <line id="trace-L" class="pcb-trace" x1="246" y1="258" x2="292" y2="258" />
-                <!-- A (204,258) -> W (204,378) -->
-                <line id="trace-W" class="pcb-trace" x1="204" y1="258" x2="204" y2="378" />
-                <!-- W (204,378) -> P (246,378) -->
-                <line id="trace-P" class="pcb-trace" x1="204" y1="378" x2="246" y2="378" />
-                <!-- W (204,378) -> J (204,438) -->
-                <line id="trace-J" class="pcb-trace" x1="204" y1="378" x2="204" y2="438" />
+                <path id="trace-root-right" class="pcb-trace" d="M 164 76 L 204 76" />
+                <path id="trace-E-I" class="pcb-trace" d="M 204 76 L 246 76" />
+                <path id="trace-I-S" class="pcb-trace" d="M 246 76 L 288 76" />
+                <path id="trace-S-H" class="pcb-trace" d="M 288 76 L 328 76" />
+                <path id="trace-I-U" class="pcb-trace" d="M 246 76 L 246 134" />
+                <path id="trace-U-F" class="pcb-trace" d="M 246 134 L 246 192" />
+                <path id="trace-S-V" class="pcb-trace" d="M 288 76 L 288 134" />
+                <path id="trace-E-A" class="pcb-trace" d="M 204 76 L 204 252" />
+                <path id="trace-A-R" class="pcb-trace" d="M 204 252 L 246 252" />
+                <path id="trace-R-L" class="pcb-trace" d="M 246 252 L 288 252" />
+                <path id="trace-A-W" class="pcb-trace" d="M 204 252 L 204 370" />
+                <path id="trace-W-P" class="pcb-trace" d="M 204 370 L 246 370" />
+                <path id="trace-W-J" class="pcb-trace" d="M 204 370 L 204 428" />
               </g>
 
-              <!-- CAPA 2: NODOS DE LAS 26 LETRAS (GENERADOS POR SCRIPT PARA PRECISIÓN EXACTA) -->
+              <!-- Capa dinámica de nodos LED y etiquetas A-Z -->
               <g id="pcbNodesLayer"></g>
 
-              <!-- BOTÓN PULSADOR INFERIOR ((O)) INTEGRADO EN LA PCB -->
-              <g id="pcbKeyButton" class="pcb-key-btn cursor-pointer" transform="translate(168, 495)" role="button" tabindex="0" aria-label="Pulsador de señal Morse">
-                <!-- Área invisible amplia para facilitar toque en móviles -->
-                <circle cx="0" cy="0" r="38" fill="transparent" />
-                <!-- Ondas de radio izquierda -->
-                <path class="key-wave" d="M -18,-10 A 16,16 0 0 0 -18,10" fill="none" stroke="#f3f4f6" stroke-width="2.6" stroke-linecap="round" />
-                <path class="key-wave" d="M -25,-15 A 24,24 0 0 0 -25,15" fill="none" stroke="#f3f4f6" stroke-width="2.6" stroke-linecap="round" />
-                <path class="key-wave" d="M -32,-20 A 32,32 0 0 0 -32,20" fill="none" stroke="#f3f4f6" stroke-width="2.6" stroke-linecap="round" />
-                <!-- Ondas de radio derecha -->
-                <path class="key-wave" d="M 18,-10 A 16,16 0 0 1 18,10" fill="none" stroke="#f3f4f6" stroke-width="2.6" stroke-linecap="round" />
-                <path class="key-wave" d="M 25,-15 A 24,24 0 0 1 25,15" fill="none" stroke="#f3f4f6" stroke-width="2.6" stroke-linecap="round" />
-                <path class="key-wave" d="M 32,-20 A 32,32 0 0 1 32,20" fill="none" stroke="#f3f4f6" stroke-width="2.6" stroke-linecap="round" />
-                <!-- Anillo exterior y botón central -->
-                <circle cx="0" cy="0" r="12.5" fill="#18181b" stroke="#f3f4f6" stroke-width="2.5" />
-                <circle class="key-cap" cx="0" cy="0" r="7.5" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1" />
+              <!-- Botón táctil inferior integrado ((O)) -->
+              <g id="pcbKeyButton" class="cursor-pointer" role="button" tabindex="0" aria-label="Pulsador de señal Morse">
+                <circle cx="176" cy="494" r="36" fill="transparent" />
+                <path d="M 157 480 A 21 21 0 0 0 157 508" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M 149 473 A 30 30 0 0 0 149 515" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M 195 480 A 21 21 0 0 1 195 508" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M 203 473 A 30 30 0 0 1 203 515" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <circle id="pcbKeyRing" cx="176" cy="494" r="13.5" fill="#18181b" stroke="#f4f4f6" stroke-width="3.2" />
+                <circle id="pcbKeyCap" cx="176" cy="494" r="8.5" fill="url(#keyCapGrad)" />
               </g>
             </svg>
 
             <!-- Etiqueta guía debajo del pulsador -->
-            <div class="text-center mt-1 pb-1">
+            <div class="text-center mt-1 pb-1 space-y-0.5">
+              <div id="cardLiveStatusLine" class="font-mono text-xs font-bold text-amber-400 min-h-[18px]">
+                Señal: —
+              </div>
               <span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-400">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                Pulsa <strong class="text-zinc-200">((O))</strong> o barra <strong class="text-zinc-200">[ESPACIO]</strong>
+                Pulsa <strong class="text-zinc-200">((O))</strong>, <strong class="text-zinc-200">[ESPACIO]</strong> o las esquinas inferiores
               </span>
             </div>
           </div>
         </div>
 
-        <!-- LEYENDA VISUAL RÁPIDA DE LA TARJETA -->
-        <div class="w-full max-w-[400px] mt-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-600 dark:text-zinc-400 shadow-sm">
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-slate-700 dark:border-zinc-300 bg-emerald-400/30"></span>
-            <span>Círculo = termina en <strong>Punto (•)</strong></span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-4 h-3 rounded-[2px] border-2 border-slate-700 dark:border-zinc-300 bg-emerald-400/30"></span>
-            <span>Rectángulo = termina en <strong>Raya (—)</strong></span>
-          </div>
-        </div>
+        <!-- AVISO DISCRETO DE ZONAS TÁCTILES INVISIBLES EN LAS ESQUINAS INFERIORES -->
+        <p id="cornerHintNotice" class="mt-2.5 text-center text-[11px] text-slate-500 dark:text-zinc-400 max-w-sm px-3">
+          ℹ️ Los pulsadores táctiles invisibles están activos en las <strong>esquinas inferiores izquierda y derecha</strong> de la pantalla.
+        </p>
       </section>
 
-      <!-- COLUMNA DERECHA (7 cols en lg): PANELES INTERACTIVOS SEGÚN PESTAÑA -->
-      <section id="panelsColumn" class="lg:col-span-7 space-y-5">
+      <!-- COLUMNA DERECHA (CONSOLA / ACADEMIA / TRADUCTOR / GUÍA) -->
+      <section id="panelsColumn" class="hidden lg:col-span-7 space-y-5">
 
         <!-- ========================================================= -->
-        <!-- PESTAÑA 1: EXPLORADOR Y PRÁCTICA LIBRE                    -->
+        <!-- PESTAÑA 1: CONSOLA DE PRÁCTICA LIBRE                      -->
         <!-- ========================================================= -->
         <div id="tab-explorer" class="tab-panel space-y-5">
-          <!-- Visor en tiempo real de la señal y letra decodificada -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
+          <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Consola de Transmisión en Vivo</span>
-                <h2 class="text-lg font-bold">Pulsa la señal para iluminar la tarjeta</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Transmisión en Vivo</span>
+                <h2 class="text-lg sm:text-xl font-bold">Pulsador Telegráfico y Visor LED</h2>
               </div>
-              <!-- Selector de modo de entrada: Pulsador único vs Botones separados -->
-              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 border border-slate-200 dark:border-zinc-700">
-                <button id="modeSingleKeyBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-700 shadow-sm transition">
+              <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold">
+                <button id="modeSingleKeyBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-700 shadow-sm transition">
                   Pulsador Único
                 </button>
-                <button id="modeDualKeyBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400 transition">
+                <button id="modeDualKeyBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-zinc-300 transition">
                   Botones • / —
                 </button>
               </div>
             </div>
 
-            <!-- Caja de señal actual y letra candidata -->
+            <!-- Visor de señal en tiempo real y letra iluminada -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <!-- Secuencia actual -->
               <div class="sm:col-span-2 p-4 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Señal en curso:</span>
-                  <span id="liveCandidateBadge" class="text-xs font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Señal en curso</span>
+                  <span id="liveCandidateBadge" class="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                     Esperando señal...
                   </span>
                 </div>
-                <div id="currentMorseStream" class="font-mono text-2xl sm:text-3xl font-bold tracking-widest text-amber-600 dark:text-amber-400 min-h-[42px] flex items-center mt-1">
+                <div id="currentMorseStream" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.25em] text-amber-600 dark:text-amber-400 my-2 min-h-[44px] flex items-center">
                   —
                 </div>
-                <!-- Barra de tiempo de confirmación -->
-                <div class="w-full h-1.5 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden mt-2">
-                  <div id="confirmProgressBar" class="confirm-bar h-full bg-emerald-500 w-0"></div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div id="confirmProgressBar" class="h-full bg-emerald-500 w-0 transition-none"></div>
                 </div>
               </div>
 
-              <!-- Última letra iluminada / seleccionada -->
-              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex flex-col items-center justify-center text-center">
-                <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Letra Activa</span>
-                <div id="activeLetterDisplay" class="text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 my-0.5">
+              <div class="p-4 rounded-2xl bg-emerald-950/10 dark:bg-emerald-950/30 border border-emerald-500/30 flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400">LED Encendido</span>
+                <div id="activeLetterDisplay" class="text-5xl font-black text-emerald-600 dark:text-emerald-400 my-1 leading-none">
                   ?
                 </div>
-                <div id="activeLetterCode" class="font-mono text-xs text-slate-500 dark:text-zinc-400">
-                  Toca una letra o pulsa
+                <div id="activeLetterCode" class="font-mono text-xs font-bold text-slate-600 dark:text-zinc-300">
+                  Haz una combinación
                 </div>
               </div>
             </div>
 
-            <!-- Botón de acción principal grande para escritorio y móvil -->
-            <div id="singleKeyContainer" class="pt-1">
+            <div id="letterMnemonicText" class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-950/60 px-4 py-2.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+              Consejo: Un toque corto (&lt; 220 ms) es un <strong>Punto (•)</strong> y va hacia la derecha; mantener presionado (&ge; 220 ms) es una <strong>Raya (—)</strong> y va hacia la izquierda.
+            </div>
+
+            <!-- Zona de Pulsadores Interactivos -->
+            <div id="singleKeyContainer" class="space-y-2">
               <button id="bigMorseBtn" type="button"
-                class="no-select w-full py-5 px-6 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 hover:from-amber-500 hover:to-orange-500 active:scale-[0.99] shadow-lg shadow-amber-900/20 border border-amber-400/30 transition flex items-center justify-center gap-3 cursor-pointer">
-                <span class="w-4 h-4 rounded-full bg-white/90 shadow-[0_0_10px_#fff]"></span>
-                <span>MANTÉN PULSADO PARA TRANSMITIR (• / —)</span>
+                class="w-full py-6 sm:py-7 rounded-2xl font-extrabold text-base sm:text-lg tracking-wide text-white bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 active:scale-[0.985] shadow-lg shadow-amber-900/25 border-b-4 border-amber-950 transition-all flex flex-col items-center justify-center gap-1 select-none no-select cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+                  MANTÉN PULSADO PARA TRANSMITIR
+                </span>
+                <span class="text-xs font-normal text-amber-100/90 font-mono">
+                  Toque corto = • (Punto) &nbsp;|&nbsp; Toque largo = — (Raya)
+                </span>
               </button>
             </div>
 
-            <!-- Contenedor alternativo de botones separados (Punto y Raya) -->
-            <div id="dualKeyContainer" class="hidden grid grid-cols-2 gap-3 pt-1">
+            <div id="dualKeyContainer" class="hidden grid-cols-2 gap-3">
               <button id="dotBtn" type="button"
-                class="no-select py-5 px-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] shadow-md transition flex flex-col items-center justify-center">
-                <span class="text-2xl leading-none mb-1">•</span>
-                <span>PUNTO (Corto)</span>
+                class="py-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-b from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 active:scale-95 shadow-md border-b-4 border-emerald-950 transition select-none no-select">
+                • PUNTO (Dit)
               </button>
               <button id="dashBtn" type="button"
-                class="no-select py-5 px-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-amber-600 hover:bg-amber-500 active:scale-[0.98] shadow-md transition flex flex-col items-center justify-center">
-                <span class="text-2xl leading-none mb-1">━━</span>
-                <span>RAYA (Largo)</span>
+                class="py-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 active:scale-95 shadow-md border-b-4 border-amber-950 transition select-none no-select">
+                — RAYA (Dah)
               </button>
             </div>
 
-            <!-- Visor de Mensaje Decodificado y botones auxiliares -->
-            <div class="space-y-2">
+            <!-- Mensaje decodificado acumulado -->
+            <div class="pt-2 border-t border-slate-200 dark:border-zinc-800 space-y-2">
               <div class="flex items-center justify-between">
-                <label for="decodedOutput" class="text-xs font-semibold text-slate-600 dark:text-zinc-400">
-                  Mensaje Decodificado:
-                </label>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Mensaje Transmitido</span>
                 <div class="flex items-center gap-1.5">
-                  <button id="addSpaceBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 transition">
+                  <button id="addSpaceBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition">
                     + Espacio
                   </button>
-                  <button id="backspaceBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 transition">
+                  <button id="backspaceBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition">
                     ← Borrar
                   </button>
-                  <button id="clearDecodedBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/50 transition">
+                  <button id="clearDecodedBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 transition">
                     Limpiar
                   </button>
                 </div>
               </div>
-              <div id="decodedOutput" class="w-full min-h-[64px] p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 font-mono text-lg sm:text-xl font-bold tracking-wider break-words">
-                <span class="text-slate-400 dark:text-zinc-600 text-sm font-sans font-normal">Tus letras confirmadas aparecerán aquí...</span>
+              <div id="decodedOutputBox" class="min-h-[54px] p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 font-mono text-lg sm:text-xl font-bold tracking-wider break-all">
+                <span class="text-slate-400 dark:text-zinc-600 font-normal text-sm">Tus letras confirmadas aparecerán aquí...</span>
               </div>
-            </div>
-
-            <!-- Ficha mnemotécnica de la letra seleccionada -->
-            <div id="letterInsightCard" class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                  Tip de Memorización y Ruta PCB
-                </h3>
-                <p id="letterMnemonicText" class="text-sm text-slate-700 dark:text-zinc-300 mt-0.5">
-                  Haz clic en cualquier letra de la tarjeta PCB para escuchar su código y ver el camino iluminado desde la antena.
-                </p>
-              </div>
-              <button id="replayActiveLetterBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow-sm transition">
-                🔊 Reproducir Letra
-              </button>
             </div>
           </div>
 
-          <!-- Panel de calibración de velocidad y tono -->
-          <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
-            <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
-              <span>⚙️ Calibración del Telégrafo y Sensibilidad</span>
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Calibración de Tiempos y Frecuencia -->
+          <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <span>⚙️ Calibración del Telégrafo</span>
+              </h3>
+              <button id="replayActiveLetterBtn" type="button" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">
+                🔊 Reproducir última letra
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-slate-500 dark:text-zinc-400">Umbral Raya (ms)</span>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-500 dark:text-zinc-400">Umbral Raya</span>
                   <strong id="dashThresholdVal" class="font-mono">220 ms</strong>
                 </div>
                 <input id="dashThresholdSlider" type="range" min="120" max="400" step="10" value="220" class="w-full accent-amber-600" />
               </div>
               <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-slate-500 dark:text-zinc-400">Pausa Confirmación</span>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-500 dark:text-zinc-400">Pausa Confirmar</span>
                   <strong id="letterPauseVal" class="font-mono">650 ms</strong>
                 </div>
-                <input id="letterPauseSlider" type="range" min="350" max="1300" step="50" value="650" class="w-full accent-amber-600" />
+                <input id="letterPauseSlider" type="range" min="350" max="1300" step="50" value="650" class="w-full accent-emerald-600" />
               </div>
               <div>
-                <div class="flex justify-between text-xs mb-1">
+                <div class="flex justify-between mb-1">
                   <span class="text-slate-500 dark:text-zinc-400">Tono CW (Hz)</span>
                   <strong id="toneFreqVal" class="font-mono">650 Hz</strong>
                 </div>
-                <input id="toneFreqSlider" type="range" min="400" max="950" step="25" value="650" class="w-full accent-amber-600" />
+                <input id="toneFreqSlider" type="range" min="400" max="950" step="25" value="650" class="w-full accent-sky-600" />
               </div>
             </div>
           </div>
         </div>
 
         <!-- ========================================================= -->
-        <!-- PESTAÑA 2: DESAFÍOS Y ENTRENAMIENTO GAMIFICADO             -->
+        <!-- PESTAÑA 2: ACADEMIA INTERACTIVA (NIVELES Y RETOS)         -->
         <!-- ========================================================= -->
         <div id="tab-training" class="tab-panel hidden space-y-5">
-          <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Academia de Operadores</span>
-                <h2 class="text-lg font-bold">Entrenamiento Progresivo por Niveles</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Academia Gamificada</span>
+                <h2 class="text-lg sm:text-xl font-bold">Desafíos de Transmisión y Escucha</h2>
               </div>
               <div class="flex items-center gap-2 text-xs font-bold">
-                <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                  Racha: <span id="streakCounter">0</span> 🔥
+                <span class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  🔥 Racha: <span id="streakCounter">0</span>
                 </span>
-                <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  Puntos: <span id="scoreCounter">0</span> ★
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  ⭐ Puntos: <span id="scoreCounter">0</span>
                 </span>
               </div>
             </div>
 
-            <!-- Selector de Nivel -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button data-level="1" class="level-btn p-2.5 rounded-xl border text-left transition bg-emerald-600 text-white border-emerald-500">
-                <div class="text-xs font-extrabold">Nivel 1: Bases</div>
-                <div class="text-[11px] opacity-90">E, T, I, A, N, M</div>
+              <button data-level="1" class="level-select-btn active p-2.5 rounded-xl border text-left transition bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300">
+                <div class="text-[11px] font-bold uppercase">Nivel 1</div>
+                <div class="text-xs font-semibold truncate">Base (E, T, I, A, N, M)</div>
               </button>
-              <button data-level="2" class="level-btn p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 text-left transition hover:border-emerald-500">
-                <div class="text-xs font-extrabold">Nivel 2: Intermedio</div>
-                <div class="text-[11px] text-slate-500 dark:text-zinc-400">S, O, U, R, K, D, G, W</div>
+              <button data-level="2" class="level-select-btn p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-left transition hover:border-amber-500/50">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Nivel 2</div>
+                <div class="text-xs font-semibold truncate">Intermedio (S, U, R, W, D, K, G, O)</div>
               </button>
-              <button data-level="3" class="level-btn p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 text-left transition hover:border-emerald-500">
-                <div class="text-xs font-extrabold">Nivel 3: Completo</div>
-                <div class="text-[11px] text-slate-500 dark:text-zinc-400">Todo el alfabeto A-Z</div>
+              <button data-level="3" class="level-select-btn p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-left transition hover:border-amber-500/50">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Nivel 3</div>
+                <div class="text-xs font-semibold truncate">Alfabeto Completo (A–Z)</div>
               </button>
-              <button data-level="4" class="level-btn p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 text-left transition hover:border-emerald-500">
-                <div class="text-xs font-extrabold">Nivel 4: Palabras</div>
-                <div class="text-[11px] text-slate-500 dark:text-zinc-400">SOS, LUZ, PAZ, RADIO...</div>
-              </button>
-            </div>
-
-            <!-- Selector de Modalidad de Reto -->
-            <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-zinc-800 pb-3">
-              <button data-challenge="transmit" class="challenge-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
-                📡 Transmitir Señal en la PCB
-              </button>
-              <button data-challenge="listen" class="challenge-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
-                🎧 Entrenamiento Auditivo (Oído)
+              <button data-level="4" class="level-select-btn p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-left transition hover:border-amber-500/50">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Nivel 4</div>
+                <div class="text-xs font-semibold truncate">Palabras y SOS</div>
               </button>
             </div>
 
-            <!-- Área del Reto Activo -->
-            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center space-y-4">
-              <p id="challengePromptText" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400">
-                Transmite la siguiente letra usando el pulsador de la tarjeta PCB (o la barra espaciadora):
-              </p>
+            <div class="flex items-center gap-2">
+              <button id="challengeTransmitModeBtn" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 transition">
+                📡 Modo Transmitir Letra
+              </button>
+              <button id="challengeListenModeBtn" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 transition">
+                🎧 Modo Entrenamiento Auditivo
+              </button>
+            </div>
 
-              <!-- Objetivo gigante -->
-              <div class="flex flex-col items-center justify-center">
-                <div id="challengeTargetDisplay" class="text-5xl sm:text-6xl font-black tracking-widest text-amber-600 dark:text-amber-400 my-1">
-                  E
-                </div>
-                <div id="challengeHintCode" class="font-mono text-sm text-slate-500 dark:text-zinc-400">
-                  Secuencia guía: •
-                </div>
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center space-y-4">
+              <div id="challengePromptLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Transmite la siguiente letra en el pulsador:
+              </div>
+              <div id="challengeTargetDisplay" class="text-6xl sm:text-7xl font-black tracking-widest text-zinc-900 dark:text-white">
+                E
+              </div>
+              <div id="challengeHintBox" class="font-mono text-sm text-amber-600 dark:text-amber-400 min-h-[24px]">
+                Pista oculta (pulsa "Mostrar pista en PCB")
               </div>
 
-              <!-- Progreso de palabra (para nivel 4) -->
-              <div id="wordProgressContainer" class="hidden flex justify-center gap-2"></div>
+              <div id="listenOptionsGrid" class="hidden grid-cols-4 gap-2 max-w-md mx-auto pt-2"></div>
 
-              <!-- Feedback de señal enviada en modo reto -->
-              <div class="text-xs font-mono text-slate-500 dark:text-zinc-400">
-                Tu entrada actual: <span id="trainingLiveStream" class="font-bold text-emerald-600 dark:text-emerald-400 text-base">—</span>
-              </div>
-
-              <!-- Botón de acción rápida dentro del reto -->
-              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                <button id="trainingKeyBtn" type="button"
-                  class="no-select px-6 py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md active:scale-95 transition">
-                  ⚡ Pulsar Señal aquí o en PCB
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button id="togglePcbHintBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition">
+                  💡 Mostrar pista en PCB
                 </button>
-                <button id="playChallengeAudioBtn" type="button"
-                  class="px-4 py-3.5 rounded-2xl font-semibold text-xs bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">
-                  🔊 Escuchar Ejemplo
+                <button id="playChallengeAudioBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 transition">
+                  🔊 Escuchar código
                 </button>
-                <button id="toggleHintBtn" type="button"
-                  class="px-4 py-3.5 rounded-2xl font-semibold text-xs bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">
-                  👁️ Pista en PCB
-                </button>
-                <button id="skipChallengeBtn" type="button"
-                  class="px-4 py-3.5 rounded-2xl font-semibold text-xs text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200 transition">
-                  Saltar →
+                <button id="skipChallengeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200/80 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 transition">
+                  Siguiente →
                 </button>
               </div>
-
-              <!-- Opciones múltiples para el modo Auditivo -->
-              <div id="listenOptionsGrid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 max-w-md mx-auto"></div>
             </div>
 
-            <!-- Logros desbloqueables -->
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-2.5">
-                Insignias de Operador
-              </h3>
-              <div id="achievementsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            <div id="transmitChallengeKeyArea" class="space-y-2">
+              <button id="trainingKeyBtn" type="button"
+                class="w-full py-5 rounded-2xl font-extrabold text-base text-white bg-gradient-to-b from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 active:scale-[0.985] shadow-lg border-b-4 border-emerald-950 transition select-none no-select cursor-pointer">
+                PULSAR AQUÍ PARA RESPONDER (<span id="trainingLiveStream" class="font-mono">—</span>)
+              </button>
             </div>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold">🏆 Medallas de Telegrafista</h3>
+            <div id="achievementsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
           </div>
         </div>
 
         <!-- ========================================================= -->
-        <!-- PESTAÑA 3: TRADUCTOR BIDIRECCIONAL TEXTO ↔ MORSE          -->
+        <!-- PESTAÑA 3: TRADUCTOR BIDIRECCIONAL TEXTO ↔ MORSE           -->
         <!-- ========================================================= -->
         <div id="tab-translator" class="tab-panel hidden space-y-5">
-          <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Estación de Transmisión Automática</span>
-              <h2 class="text-lg font-bold">Traductor Bidireccional Texto ↔ Código Morse</h2>
-              <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                Escribe un mensaje en español para verlo iluminarse letra por letra en la tarjeta PCB con sonido real de telégrafo, o pega código Morse para descifrarlo.
-              </p>
+          <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Codificador / Decodificador</span>
+                <h2 class="text-lg sm:text-xl font-bold">Traductor Texto ↔ Código Morse</h2>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-slate-500 dark:text-zinc-400">Velocidad:</span>
+                <strong id="wpmDisplay" class="font-mono text-amber-600 dark:text-amber-400">14 WPM</strong>
+                <input id="wpmSlider" type="range" min="6" max="28" value="14" class="w-24 accent-amber-600" />
+              </div>
             </div>
 
-            <!-- Texto a Morse -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label for="plainTextInput" class="text-xs font-bold">Texto en Español:</label>
-                <div class="flex gap-1.5">
-                  <button type="button" class="quick-phrase-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-amber-500/20 font-semibold transition" data-phrase="SOS">SOS</button>
-                  <button type="button" class="quick-phrase-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-amber-500/20 font-semibold transition" data-phrase="HOLA MUNDO">HOLA MUNDO</button>
-                  <button type="button" class="quick-phrase-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-amber-500/20 font-semibold transition" data-phrase="MANDRAGORA ENTROPICA">MANDRÁGORA</button>
-                </div>
-              </div>
-              <textarea id="plainTextInput" rows="2" placeholder="Escribe aquí (ej. HOLA, SOS, CODIGO MORSE)..."
-                class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"></textarea>
+            <div class="space-y-1.5">
+              <label for="plainTextInput" class="text-xs font-bold text-slate-600 dark:text-zinc-300">Texto en Español / Internacional</label>
+              <textarea id="plainTextInput" rows="2" placeholder="Escribe un mensaje, por ejemplo: HOLA MUNDO o SOS..."
+                class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:border-amber-500 text-sm font-medium"></textarea>
             </div>
 
-            <!-- Morse a Texto -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label for="morseTextInput" class="text-xs font-bold">Código Morse (usa . o • para punto, - o — para raya, espacio entre letras, / entre palabras):</label>
-                <button id="copyMorseBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 font-semibold transition">
-                  📋 Copiar Morse
-                </button>
-              </div>
-              <textarea id="morseTextInput" rows="2" placeholder="Ejemplo: .... --- .-.. .- / -- --- .-. ... ."
-                class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-sm"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="playTranslatedMorseBtn" type="button"
+                class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition flex items-center gap-1.5">
+                <span>▶ Reproducir en Tarjeta PCB y Audio</span>
+              </button>
+              <button id="stopTranslatedMorseBtn" type="button"
+                class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 transition">
+                ■ Detener
+              </button>
+              <button id="copyMorseBtn" type="button"
+                class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+                📋 Copiar Morse
+              </button>
+              <button id="presetSosBtn" type="button"
+                class="px-3 py-2.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition">
+                Señal SOS
+              </button>
             </div>
 
-            <!-- Controles de reproducción visual en PCB -->
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <label for="wpmSlider" class="text-xs font-semibold text-slate-600 dark:text-zinc-400">
-                  Velocidad: <strong id="wpmDisplay" class="text-amber-600 dark:text-amber-400 font-mono">14 WPM</strong>
-                </label>
-                <input id="wpmSlider" type="range" min="6" max="28" value="14" class="w-28 sm:w-36 accent-amber-600" />
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button id="playTranslationBtn" type="button"
-                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                  <span>▶ Transmitir en Tarjeta PCB</span>
-                </button>
-                <button id="stopTranslationBtn" type="button"
-                  class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
-                  ■ Detener
-                </button>
-              </div>
+            <div class="space-y-1.5">
+              <label for="morseCodeInput" class="text-xs font-bold text-slate-600 dark:text-zinc-300">
+                Código Morse (usa <code class="text-amber-500">.</code> para punto, <code class="text-amber-500">-</code> para raya, espacio entre letras y <code class="text-amber-500">/</code> entre palabras)
+              </label>
+              <textarea id="morseCodeInput" rows="3" placeholder=".... --- .-.. .- / -- ..- -. -.. ---"
+                class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 font-mono text-sm"></textarea>
             </div>
           </div>
         </div>
@@ -796,52 +724,32 @@
         <!-- PESTAÑA 4: HISTORIA, EXPLICACIÓN DE LA PCB Y TABLA A-Z     -->
         <!-- ========================================================= -->
         <div id="tab-guide" class="tab-panel hidden space-y-5">
-          <!-- Cómo funciona la tarjeta PCB dicotómica -->
-          <article class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Ingeniería del Árbol Dicotómico</span>
-            <h2 class="text-lg font-bold">¿Cómo leer la Tarjeta Electrónica (PCB) de Código Morse?</h2>
-            <p class="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-              Esta tarjeta de circuito impreso (PCB) es un <strong>mapa binario visual</strong> diseñado para decodificar cualquier letra sin memorizar tablas largas. Todo comienza en la <strong>antena superior</strong>:
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <div class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">1. Dirección desde la Antena</div>
-                <p class="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                  • Cada paso hacia la <strong>IZQUIERDA</strong> representa una <strong>RAYA (—)</strong>.<br>
-                  • Cada paso hacia la <strong>DERECHA</strong> representa un <strong>PUNTO (•)</strong>.<br>
-                  • Al bajar por una columna mantienes el prefijo de esa rama y agregas el siguiente símbolo.
-                </p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <div class="font-bold text-sm text-emerald-600 dark:text-emerald-400 mb-1">2. Forma Geométrica del LED</div>
-                <p class="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                  • <strong>Círculo:</strong> la secuencia de esa letra termina en un <strong>PUNTO (•)</strong> (ej. E, I, S, H, N, D, B, R, L).<br>
-                  • <strong>Rectángulo:</strong> la secuencia termina en una <strong>RAYA (—)</strong> (ej. T, M, O, A, W, J, U, V, K, Q).
-                </p>
-              </div>
-            </div>
-          </article>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <article class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Ingeniería del Circuito</span>
+              <h3 class="text-base font-bold">¿Cómo leer la Tarjeta Electrónica?</h3>
+              <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                La tarjeta está diseñada como un <strong>árbol dicotómico binario</strong> que parte desde la <strong>antena superior</strong>:
+              </p>
+              <ul class="text-xs text-slate-600 dark:text-zinc-300 space-y-1.5 leading-relaxed">
+                <li>• <strong>Rama Izquierda:</strong> Cada movimiento hacia la izquierda agrega una <strong>RAYA (—)</strong> (T, M, O...).</li>
+                <li>• <strong>Rama Derecha:</strong> Cada movimiento hacia la derecha agrega un <strong>PUNTO (•)</strong> (E, I, S, H...).</li>
+                <li>• <strong>LED Redondo (Círculo):</strong> Indica que la letra termina en <strong>PUNTO (•)</strong>.</li>
+                <li>• <strong>LED Cuadrado (Rectángulo):</strong> Indica que la letra termina en <strong>RAYA (—)</strong>.</li>
+              </ul>
+            </article>
 
-          <!-- Historia del Código Morse y el Telégrafo -->
-          <article class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Historia de las Telecomunicaciones</span>
-            <h2 class="text-lg font-bold">Samuel Morse, Alfred Vail y la Revolución del Telégrafo</h2>
-            <div class="text-sm text-slate-600 dark:text-zinc-300 space-y-2.5 leading-relaxed">
-              <p>
-                En <strong>1837</strong>, el pintor e inventor estadounidense <strong>Samuel F. B. Morse</strong>, junto con el ingeniero y maquinista <strong>Alfred Vail</strong>, desarrollaron un sistema de telegrafía eléctrica capaz de transmitir mensajes a kilómetros de distancia mediante pulsos eléctricos cortos y largos.
+            <article class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Historia de las Telecomunicaciones</span>
+              <h3 class="text-base font-bold">Samuel Morse, Alfred Vail y la Señal SOS</h3>
+              <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                En <strong>1837</strong>, Samuel Morse y Alfred Vail desarrollaron el telégrafo eléctrico. Vail analizó la frecuencia de las letras en las imprentas de periódicos para asignar los códigos más cortos a las letras más usadas: por eso la <strong>E</strong> es un solo punto (<code>•</code>) y la <strong>T</strong> una sola raya (<code>—</code>).
               </p>
-              <p>
-                Alfred Vail tuvo una idea brillante para optimizar la velocidad: visitó una imprenta local en Morristown (Nueva Jersey) y contó cuántos tipos móviles había de cada letra. Descubrió que la letra <strong>E</strong> era la más frecuente en inglés, por lo que le asignó la señal más corta posible: un solo punto (<code>•</code>). Así nació la codificación por frecuencia de uso.
+              <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                El <strong>24 de mayo de 1844</strong> se envió el primer mensaje telegráfico oficial entre Washington y Baltimore. En 1906 se adoptó mundialmente <strong>SOS (• • • — — — • • •)</strong> por su ritmo inconfundible y fácil transmisión.
               </p>
-              <p>
-                El <strong>24 de mayo de 1844</strong> se envió el primer mensaje oficial entre Washington D. C. y Baltimore: <em>"What hath God wrought"</em>. Más tarde, en 1848, Friedrich Clemens Gerke perfeccionó el sistema en Alemania, dando origen al <strong>Código Morse Internacional</strong> que seguimos usando hoy.
-              </p>
-              <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-slate-700 dark:text-zinc-200">
-                <strong>¿Sabías por qué se eligió SOS (• • • — — — • • •)?</strong><br>
-                Contrario al mito popular, <strong>SOS</strong> no significa <em>"Save Our Souls"</em> ni <em>"Save Our Ship"</em>. Fue adoptado en 1906 porque sus tres puntos, tres rayas y tres puntos forman un patrón rítmico continuo, inconfundible e imposible de confundir incluso entre estática de radio intensa.
-              </div>
-            </div>
-          </article>
+            </article>
+          </div>
 
           <!-- Tabla interactiva completa A-Z -->
           <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-3">
@@ -863,64 +771,34 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- PULSADORES ERGONÓMICOS EN LAS ESQUINAS INFERIORES (MÓVIL / TABLET)      -->
+  <!-- PULSADORES INVISIBLES EN LAS ESQUINAS INFERIORES DE LA PANTALLA         -->
   <!-- ======================================================================= -->
-  <div id="mobileCornerControls" class="lg:hidden pointer-events-none">
-    <!-- MODO 1: PULSADOR ÚNICO EN AMBAS ESQUINAS INFERIORES (PULGAR IZQ / DER) -->
+  <div id="mobileCornerControls" class="hidden pointer-events-none">
+    <!-- MODO 1: PULSADOR ÚNICO INVISIBLE EN AMBAS ESQUINAS INFERIORES -->
     <div id="cornerSingleGroup">
-      <!-- Esquina Inferior Izquierda -->
-      <button id="cornerLeftSingleBtn" type="button" aria-label="Pulsador telegráfico izquierdo"
-        class="mobile-corner-key pointer-events-auto fixed bottom-3 left-3 z-40 w-[88px] h-[88px] rounded-[26px] pcb-copper-frame p-1 shadow-2xl flex items-center justify-center">
-        <div class="w-full h-full rounded-[21px] bg-zinc-900/95 border border-amber-400/30 flex flex-col items-center justify-center text-center">
-          <span class="w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] mb-1"></span>
-          <span class="text-[11px] font-extrabold tracking-wide text-zinc-100 leading-none">PULSAR</span>
-          <span class="text-[9px] font-mono text-zinc-400 mt-0.5">• / —</span>
-        </div>
+      <button id="cornerLeftSingleBtn" type="button" aria-label="Pulsador invisible esquina inferior izquierda"
+        class="mobile-corner-key pointer-events-auto fixed bottom-0 left-0 z-40 w-28 h-28 sm:w-32 sm:h-32 rounded-tr-3xl">
       </button>
 
-      <!-- Esquina Inferior Derecha -->
-      <button id="cornerRightSingleBtn" type="button" aria-label="Pulsador telegráfico derecho"
-        class="mobile-corner-key pointer-events-auto fixed bottom-3 right-3 z-40 w-[88px] h-[88px] rounded-[26px] pcb-copper-frame p-1 shadow-2xl flex items-center justify-center">
-        <div class="w-full h-full rounded-[21px] bg-zinc-900/95 border border-amber-400/30 flex flex-col items-center justify-center text-center">
-          <span class="w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] mb-1"></span>
-          <span class="text-[11px] font-extrabold tracking-wide text-zinc-100 leading-none">PULSAR</span>
-          <span class="text-[9px] font-mono text-zinc-400 mt-0.5">• / —</span>
-        </div>
+      <button id="cornerRightSingleBtn" type="button" aria-label="Pulsador invisible esquina inferior derecha"
+        class="mobile-corner-key pointer-events-auto fixed bottom-0 right-0 z-40 w-28 h-28 sm:w-32 sm:h-32 rounded-tl-3xl">
       </button>
     </div>
 
-    <!-- MODO 2: BOTONES SEPARADOS (PUNTO EN ESQUINA IZQ / RAYA EN ESQUINA DER) -->
+    <!-- MODO 2: BOTONES SEPARADOS INVISIBLES (PUNTO ESQUINA IZQ / RAYA ESQUINA DER) -->
     <div id="cornerDualGroup" class="hidden">
-      <!-- Esquina Inferior Izquierda: PUNTO (•) -->
-      <button id="cornerLeftDotBtn" type="button" aria-label="Enviar Punto"
-        class="mobile-corner-key pointer-events-auto fixed bottom-3 left-3 z-40 w-[88px] h-[88px] rounded-[26px] bg-emerald-600/95 border-2 border-emerald-300/60 shadow-2xl flex flex-col items-center justify-center text-white">
-        <span class="text-3xl leading-none font-black">•</span>
-        <span class="text-[10px] font-extrabold tracking-wider mt-0.5">PUNTO</span>
+      <button id="cornerLeftDotBtn" type="button" aria-label="Punto invisible esquina inferior izquierda"
+        class="mobile-corner-key pointer-events-auto fixed bottom-0 left-0 z-40 w-28 h-28 sm:w-32 sm:h-32 rounded-tr-3xl">
       </button>
 
-      <!-- Esquina Inferior Derecha: RAYA (—) -->
-      <button id="cornerRightDashBtn" type="button" aria-label="Enviar Raya"
-        class="mobile-corner-key pointer-events-auto fixed bottom-3 right-3 z-40 w-[88px] h-[88px] rounded-[26px] bg-amber-600/95 border-2 border-amber-300/60 shadow-2xl flex flex-col items-center justify-center text-white">
-        <span class="text-2xl leading-none font-black">━━</span>
-        <span class="text-[10px] font-extrabold tracking-wider mt-1">RAYA</span>
-      </button>
-    </div>
-
-    <!-- Barra central inferior discreta entre las dos esquinas (Espacio / Borrar) -->
-    <div class="pointer-events-auto fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 px-2 py-1.5 rounded-2xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-slate-300/80 dark:border-zinc-700/80 shadow-lg">
-      <button id="cornerSpaceBtn" type="button" title="Insertar espacio"
-        class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 active:scale-95">
-        Espacio
-      </button>
-      <button id="cornerBackspaceBtn" type="button" title="Borrar última letra"
-        class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-95">
-        ←
+      <button id="cornerRightDashBtn" type="button" aria-label="Raya invisible esquina inferior derecha"
+        class="mobile-corner-key pointer-events-auto fixed bottom-0 right-0 z-40 w-28 h-28 sm:w-32 sm:h-32 rounded-tl-3xl">
       </button>
     </div>
   </div>
 
-  <!-- PIE DE PÁGINA OBLIGATORIO (con margen extra inferior en móvil para no quedar cubierto por las esquinas) -->
-  <footer class="mt-auto border-t border-slate-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 pt-5 pb-28 lg:pb-5 px-4 text-center">
+  <!-- PIE DE PÁGINA OBLIGATORIO -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 py-5 px-4 text-center relative z-30">
     <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer"
       class="inline-block text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
       → © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←
@@ -929,141 +807,138 @@
 
   <!-- LÓGICA COMPLETA DE LA APLICACIÓN -->
   <script>
-    /* =========================================================================
-     * 0. DICCIONARIOS DE CÓDIGO MORSE, GEOMETRÍA PCB Y ESTADO GLOBAL
-     * ========================================================================= */
+    // =========================================================================
+    // DICCIONARIO INTERNACIONAL DE CÓDIGO MORSE (A - Z)
+    // =========================================================================
     const MORSE_CODE_MAP = {
-      A: '.-',    B: '-...',  C: '-.-.',  D: '-..',   E: '.',
-      F: '..-.',  G: '--.',   H: '....',  I: '..',    J: '.---',
-      K: '-.-',   L: '.-..',  M: '--',    N: '-.',    O: '---',
-      P: '.--.',  Q: '--.-',  R: '.-.',   S: '...',   T: '-',
-      U: '..-',   V: '...-',  W: '.--',   X: '-..-',  Y: '-.--',
+      A: '.-',   B: '-...', C: '-.-.', D: '-..',  E: '.',
+      F: '..-.', G: '--.',  H: '....', I: '..',   J: '.---',
+      K: '-.-',  L: '.-..', M: '--',   N: '-.',   O: '---',
+      P: '.--.', Q: '--.-', R: '.-.',  S: '...',  T: '-',
+      U: '..-',  V: '...-', W: '.--',  X: '-..-', Y: '-.--',
       Z: '--..'
     };
 
-    // Mapa inverso: secuencia Morse ('.-') -> letra ('A')
     const REVERSE_MORSE_MAP = Object.fromEntries(
       Object.entries(MORSE_CODE_MAP).map(([letter, code]) => [code, letter])
     );
 
-    // Nodos exactos de la tarjeta PCB (coordenadas SVG, forma del pad y etiqueta)
-    // shape: 'circle' (termina en punto) | 'rect' (termina en raya)
-    const PCB_NODES = [
-      // Fila superior izquierda (Rama Raya '-')
-      { letter: 'O', x: 34,  y: 82,  shape: 'rect',   lx: 34,  ly: 65 },
-      { letter: 'M', x: 78,  y: 82,  shape: 'rect',   lx: 78,  ly: 65 },
-      { letter: 'T', x: 122, y: 82,  shape: 'rect',   lx: 122, ly: 65 },
-      // Fila superior derecha (Rama Punto '.')
-      { letter: 'E', x: 204, y: 82,  shape: 'circle', lx: 204, ly: 65 },
-      { letter: 'I', x: 246, y: 82,  shape: 'circle', lx: 246, ly: 65 },
-      { letter: 'S', x: 288, y: 82,  shape: 'circle', lx: 288, ly: 65 },
-      { letter: 'H', x: 330, y: 82,  shape: 'circle', lx: 330, ly: 65 },
-
-      // Sub-rama debajo de M
-      { letter: 'Q', x: 34,  y: 142, shape: 'rect',   lx: 34,  ly: 164 },
-      { letter: 'G', x: 78,  y: 142, shape: 'circle', lx: 99,  ly: 146 },
-      { letter: 'Z', x: 78,  y: 200, shape: 'circle', lx: 99,  ly: 204 },
-
-      // Sub-rama debajo de I y S
-      { letter: 'U', x: 246, y: 142, shape: 'rect',   lx: 225, ly: 146 },
-      { letter: 'F', x: 246, y: 200, shape: 'circle', lx: 267, ly: 204 },
-      { letter: 'V', x: 288, y: 142, shape: 'rect',   lx: 309, ly: 146 },
-
-      // Sub-rama media debajo de T -> N -> K -> Y / C
-      { letter: 'Y', x: 34,  y: 258, shape: 'rect',   lx: 34,  ly: 241 },
-      { letter: 'K', x: 78,  y: 258, shape: 'rect',   lx: 78,  ly: 241 },
-      { letter: 'N', x: 122, y: 258, shape: 'circle', lx: 143, ly: 262 },
-      { letter: 'C', x: 78,  y: 318, shape: 'circle', lx: 99,  ly: 322 },
-
-      // Sub-rama media debajo de E -> A -> R -> L
-      { letter: 'A', x: 204, y: 258, shape: 'rect',   lx: 183, ly: 262 },
-      { letter: 'R', x: 246, y: 258, shape: 'circle', lx: 246, ly: 281 },
-      { letter: 'L', x: 292, y: 258, shape: 'circle', lx: 314, ly: 262 },
-
-      // Sub-rama inferior debajo de N -> D -> X / B
-      { letter: 'X', x: 78,  y: 378, shape: 'rect',   lx: 78,  ly: 361 },
-      { letter: 'D', x: 122, y: 378, shape: 'circle', lx: 122, ly: 360 },
-      { letter: 'B', x: 122, y: 438, shape: 'circle', lx: 99,  ly: 443 },
-
-      // Sub-rama inferior debajo de A -> W -> P / J
-      { letter: 'W', x: 204, y: 378, shape: 'rect',   lx: 182, ly: 382 },
-      { letter: 'P', x: 246, y: 378, shape: 'circle', lx: 268, ly: 382 },
-      { letter: 'J', x: 204, y: 438, shape: 'rect',   lx: 224, ly: 443 }
-    ];
-
-    // Reglas mnemotécnicas en español para facilitar el aprendizaje
+    // Reglas mnemotécnicas para facilitar el aprendizaje
     const LETTER_MNEMONICS = {
-      A: 'Asno (• —) • Desde la antena baja por E y gira a la rama de A.',
-      B: 'Bobadilla (— • • •) • Baja por T → N → D hasta el círculo final B.',
-      C: 'Coca-Cola (— • — •) • Baja por T → N → K hasta el círculo C.',
-      D: 'Docena (— • •) • Baja por T → N hasta el círculo D.',
-      E: 'Él (•) • Primer paso a la derecha desde la antena.',
-      F: 'Faraona (• • — •) • Derecha por E → I → U hasta el círculo F.',
-      G: 'Góndola (— — •) • Izquierda por T → M y baja al círculo G.',
-      H: 'Habitante (• • • •) • Cuatro pasos seguidos a la derecha: E → I → S → H.',
-      I: 'Isla (• •) • Dos pasos a la derecha: E → I.',
-      J: 'Jabonoso (• — — —) • Baja por E → A → W hasta el rectángulo J.',
-      K: 'Koholtz (— • —) • Baja por T → N y gira a la izquierda al rectángulo K.',
-      L: 'Limonada (• — • •) • Baja por E → A y avanza a la derecha R → L.',
-      M: 'Moto (— —) • Dos pasos a la izquierda desde la antena: T → M.',
-      N: 'Noche (— •) • Baja por T hasta el círculo N.',
-      O: 'Oporto (— — —) • Tres pasos seguidos a la izquierda: T → M → O.',
-      P: 'Pelotones (• — — •) • Baja por E → A → W y gira a la derecha al círculo P.',
-      Q: 'Qócorico (— — • —) • Izquierda T → M, baja a G y gira al rectángulo Q.',
-      R: 'Redonda (• — •) • Baja por E → A y gira a la derecha al círculo R.',
-      S: 'Sardina (• • •) • Tres pasos a la derecha: E → I → S.',
-      T: 'Tos (—) • Primer paso a la izquierda desde la antena.',
-      U: 'Único (• • —) • Derecha E → I y baja al rectángulo U.',
-      V: 'Ventilador (• • • —) • Derecha E → I → S y baja al rectángulo V.',
-      W: 'Wagon-post (• — —) • Baja por E → A hasta el rectángulo W.',
-      X: 'Xochimilco (— • • —) • Baja por T → N → D y gira al rectángulo X.',
-      Y: 'Yoduroso (— • — —) • Baja por T → N → K y sigue al rectángulo Y.',
-      Z: 'Zozobraba (— — • •) • Izquierda T → M y baja por G hasta el círculo Z.'
+      A: 'A (• —): As-no (corto-largo)',
+      B: 'B (— • • •): Bo-na-par-te (largo y tres cortos)',
+      C: 'C (— • — •): Co-ca-Co-la',
+      D: 'D (— • •): Dó-ci-les',
+      E: 'E (•): Él (un solo punto)',
+      F: 'F (• • — •): Fa-ra-ón-es',
+      G: 'G (— — •): Gón-do-la',
+      H: 'H (• • • •): Hi-ma-la-ya (cuatro puntos)',
+      I: 'I (• •): I-ris (dos puntos)',
+      J: 'J (• — — —): Ja-bón-blan-co',
+      K: 'K (— • —): Kó-dak-hoy',
+      L: 'L (• — • •): Li-món-a-grio',
+      M: 'M (— —): Mo-tor (dos rayas)',
+      N: 'N (— •): Nó-bel (raya-punto)',
+      O: 'O (— — —): O-por-to (tres rayas)',
+      P: 'P (• — — •): Pi-so-tón-es',
+      Q: 'Q (— — • —): Qó-co-ri-có',
+      R: 'R (• — •): Re-dón-do',
+      S: 'S (• • •): Sá-ba-do (tres puntos)',
+      T: 'T (—): Tos (una sola raya)',
+      U: 'U (• • —): U-ni-ón',
+      V: 'V (• • • —): Ven-ti-la-dor (Quinta de Beethoven)',
+      W: 'W (• — —): Wa-shing-ton',
+      X: 'X (— • • —): Xó-chi-mil-co',
+      Y: 'Y (— • — —): Yó-te-mí-ro',
+      Z: 'Z (— — • •): Zó-ca-lo-es'
     };
 
+    // =========================================================================
+    // COORDENADAS EXACTAS DE LOS NODOS LED EN LA TARJETA PCB
+    // =========================================================================
+    const PCB_NODES = [
+      // Rama Izquierda (Rayas)
+      { letter: 'O', x: 34,  y: 76,  shape: 'rect',   lx: 34,  ly: 54,  traces: ['trace-root-left', 'trace-T-M', 'trace-M-O'] },
+      { letter: 'M', x: 78,  y: 76,  shape: 'rect',   lx: 78,  ly: 54,  traces: ['trace-root-left', 'trace-T-M'] },
+      { letter: 'T', x: 122, y: 76,  shape: 'rect',   lx: 122, ly: 54,  traces: ['trace-root-left'] },
+      { letter: 'Q', x: 34,  y: 134, shape: 'rect',   lx: 34,  ly: 162, traces: ['trace-root-left', 'trace-T-M', 'trace-M-G', 'trace-G-Q'] },
+      { letter: 'G', x: 78,  y: 134, shape: 'circle', lx: 103, ly: 141, traces: ['trace-root-left', 'trace-T-M', 'trace-M-G'] },
+      { letter: 'Z', x: 78,  y: 192, shape: 'circle', lx: 103, ly: 199, traces: ['trace-root-left', 'trace-T-M', 'trace-M-G', 'trace-G-Z'] },
+      { letter: 'Y', x: 34,  y: 252, shape: 'rect',   lx: 34,  ly: 230, traces: ['trace-root-left', 'trace-T-N', 'trace-N-K', 'trace-K-Y'] },
+      { letter: 'K', x: 78,  y: 252, shape: 'rect',   lx: 78,  ly: 230, traces: ['trace-root-left', 'trace-T-N', 'trace-N-K'] },
+      { letter: 'N', x: 122, y: 252, shape: 'circle', lx: 146, ly: 259, traces: ['trace-root-left', 'trace-T-N'] },
+      { letter: 'C', x: 78,  y: 310, shape: 'circle', lx: 103, ly: 317, traces: ['trace-root-left', 'trace-T-N', 'trace-N-K', 'trace-K-C'] },
+      { letter: 'X', x: 78,  y: 370, shape: 'rect',   lx: 78,  ly: 348, traces: ['trace-root-left', 'trace-T-N', 'trace-N-D', 'trace-D-X'] },
+      { letter: 'D', x: 122, y: 370, shape: 'circle', lx: 146, ly: 377, traces: ['trace-root-left', 'trace-T-N', 'trace-N-D'] },
+      { letter: 'B', x: 122, y: 428, shape: 'circle', lx: 95,  ly: 435, traces: ['trace-root-left', 'trace-T-N', 'trace-N-D', 'trace-D-B'] },
+
+      // Rama Derecha (Puntos)
+      { letter: 'E', x: 204, y: 76,  shape: 'circle', lx: 204, ly: 54,  traces: ['trace-root-right'] },
+      { letter: 'I', x: 246, y: 76,  shape: 'circle', lx: 246, ly: 54,  traces: ['trace-root-right', 'trace-E-I'] },
+      { letter: 'S', x: 288, y: 76,  shape: 'circle', lx: 288, ly: 54,  traces: ['trace-root-right', 'trace-E-I', 'trace-I-S'] },
+      { letter: 'H', x: 328, y: 76,  shape: 'circle', lx: 328, ly: 54,  traces: ['trace-root-right', 'trace-E-I', 'trace-I-S', 'trace-S-H'] },
+      { letter: 'U', x: 246, y: 134, shape: 'rect',   lx: 221, ly: 141, traces: ['trace-root-right', 'trace-E-I', 'trace-I-U'] },
+      { letter: 'V', x: 288, y: 134, shape: 'rect',   lx: 312, ly: 141, traces: ['trace-root-right', 'trace-E-I', 'trace-I-S', 'trace-S-V'] },
+      { letter: 'F', x: 246, y: 192, shape: 'circle', lx: 271, ly: 199, traces: ['trace-root-right', 'trace-E-I', 'trace-I-U', 'trace-U-F'] },
+      { letter: 'A', x: 204, y: 252, shape: 'rect',   lx: 180, ly: 259, traces: ['trace-root-right', 'trace-E-A'] },
+      { letter: 'R', x: 246, y: 252, shape: 'circle', lx: 246, ly: 282, traces: ['trace-root-right', 'trace-E-A', 'trace-A-R'] },
+      { letter: 'L', x: 288, y: 252, shape: 'circle', lx: 313, ly: 259, traces: ['trace-root-right', 'trace-E-A', 'trace-A-R', 'trace-R-L'] },
+      { letter: 'W', x: 204, y: 370, shape: 'rect',   lx: 179, ly: 377, traces: ['trace-root-right', 'trace-E-A', 'trace-A-W'] },
+      { letter: 'P', x: 246, y: 370, shape: 'circle', lx: 271, ly: 377, traces: ['trace-root-right', 'trace-E-A', 'trace-A-W', 'trace-W-P'] },
+      { letter: 'J', x: 204, y: 428, shape: 'rect',   lx: 228, ly: 435, traces: ['trace-root-right', 'trace-E-A', 'trace-A-W', 'trace-W-J'] }
+    ];
+
+    const PCB_NODE_BY_LETTER = Object.fromEntries(PCB_NODES.map(n => [n.letter, n]));
+
+    // Niveles de la Academia
     const TRAINING_LEVELS = {
       1: ['E', 'T', 'I', 'A', 'N', 'M'],
-      2: ['S', 'O', 'U', 'R', 'K', 'D', 'G', 'W'],
+      2: ['S', 'U', 'R', 'W', 'D', 'K', 'G', 'O'],
       3: Object.keys(MORSE_CODE_MAP),
-      4: ['SOS', 'LUZ', 'PAZ', 'SOL', 'MAR', 'ONDA', 'MORSE', 'RADIO', 'SENAL', 'CLAVE']
+      4: ['SOS', 'HOLA', 'AMOR', 'LUZ', 'ONDA', 'RADIO', 'CLAVE', 'MORSE', 'FASE', 'SEÑAL']
     };
 
     const ACHIEVEMENTS_LIST = [
-      { id: 'first_spark', title: 'Primera Chispa', desc: 'Ilumina tu primera letra', check: s => s.masteredLetters.size >= 1 },
-      { id: 'five_letters', title: 'Telegrafista Novato', desc: 'Domina 5 letras', check: s => s.masteredLetters.size >= 5 },
-      { id: 'half_alphabet', title: 'Operador de Guardia', desc: 'Domina 13 letras', check: s => s.masteredLetters.size >= 13 },
-      { id: 'full_master', title: 'Maestro de la PCB', desc: 'Ilumina las 26 letras', check: s => s.masteredLetters.size >= 26 }
+      { id: 'first_signal', title: 'Primera Chispa', desc: 'Ilumina tu primera letra', check: s => s.masteredLetters.size >= 1 },
+      { id: 'ten_letters', title: 'Operador Novato', desc: 'Domina 10 letras distintas', check: s => s.masteredLetters.size >= 10 },
+      { id: 'streak_five', title: 'Pulso Firme', desc: 'Logra una racha de 5 aciertos', check: s => s.streak >= 5 },
+      { id: 'all_letters', title: 'Maestro Telegrafista', desc: 'Ilumina las 26 letras A–Z', check: s => s.masteredLetters.size >= 26 }
     ];
 
     // Estado principal de la aplicación
     const state = {
       theme: 'dark',
       isMuted: false,
-      activeTab: 'explorer',
+      currentScreen: 'home', // 'home' | 'card'
+      activeTab: 'card-only', // 'card-only' | 'explorer' | 'training' | 'translator' | 'guide'
       inputMode: 'single', // 'single' | 'dual'
-      currentStream: '',   // Secuencia actual en curso (ej. '.-')
-      activeLetter: null,  // Última letra iluminada
+      currentStream: '',
+      activeLetter: null,
       decodedText: '',
-      dashThreshold: 220,  // ms para distinguir punto vs raya
-      letterPause: 650,    // ms de silencio para confirmar letra
-      toneFreq: 650,       // Hz del tono CW
+      dashThreshold: 220,
+      letterPause: 650,
+      toneFreq: 650,
       wpm: 14,
       masteredLetters: new Set(),
       achievements: new Set(),
-      // Estado de entrenamiento
       trainingLevel: 1,
-      challengeMode: 'transmit', // 'transmit' | 'listen'
+      challengeMode: 'transmit',
       challengeTarget: 'E',
       wordCharIndex: 0,
       streak: 0,
       score: 0,
       showHintOnPcb: false,
-      isPlayingSequence: false,
-      cornerPadMode: 'auto' // 'auto' | 'always' | 'hidden'
+      isPlayingSequence: false
     };
 
     // Referencias a elementos DOM
     const dom = {
+      homeStudyScreen: document.getElementById('homeStudyScreen'),
+      pcbInteractiveScreen: document.getElementById('pcbInteractiveScreen'),
+      pcbColumn: document.getElementById('pcbColumn'),
+      panelsColumn: document.getElementById('panelsColumn'),
+      mobileCornerControls: document.getElementById('mobileCornerControls'),
+      cardLiveStatusLine: document.getElementById('cardLiveStatusLine'),
       pcbNodesLayer: document.getElementById('pcbNodesLayer'),
       pcbKeyButton: document.getElementById('pcbKeyButton'),
       bigMorseBtn: document.getElementById('bigMorseBtn'),
@@ -1081,15 +956,195 @@
       activeLetterDisplay: document.getElementById('activeLetterDisplay'),
       activeLetterCode: document.getElementById('activeLetterCode'),
       letterMnemonicText: document.getElementById('letterMnemonicText'),
-      decodedOutput: document.getElementById('decodedOutput'),
+      decodedOutputBox: document.getElementById('decodedOutputBox'),
       masteredCountBadge: document.getElementById('masteredCountBadge'),
       toastBanner: document.getElementById('toastBanner'),
       toastMessage: document.getElementById('toastMessage')
     };
 
-    /* =========================================================================
-     * 1. MOTOR DE AUDIO SINTETIZADO (WEB AUDIO API - TELÉGRAFO CW REALISTA)
-     * ========================================================================= */
+    // =========================================================================
+    // PERSISTENCIA LOCAL, TEMA Y NOTIFICACIONES
+    // =========================================================================
+    const STORAGE_KEY = 'mandragora_morse_pcb_v2';
+
+    function saveState() {
+      try {
+        const payload = {
+          theme: state.theme,
+          dashThreshold: state.dashThreshold,
+          letterPause: state.letterPause,
+          toneFreq: state.toneFreq,
+          wpm: state.wpm,
+          masteredLetters: Array.from(state.masteredLetters),
+          achievements: Array.from(state.achievements),
+          score: state.score,
+          streak: state.streak
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignorar errores de almacenamiento privado
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
+        if (typeof parsed.dashThreshold === 'number') state.dashThreshold = parsed.dashThreshold;
+        if (typeof parsed.letterPause === 'number') state.letterPause = parsed.letterPause;
+        if (typeof parsed.toneFreq === 'number') state.toneFreq = parsed.toneFreq;
+        if (typeof parsed.wpm === 'number') state.wpm = parsed.wpm;
+        if (Array.isArray(parsed.masteredLetters)) state.masteredLetters = new Set(parsed.masteredLetters);
+        if (Array.isArray(parsed.achievements)) state.achievements = new Set(parsed.achievements);
+        if (typeof parsed.score === 'number') state.score = parsed.score;
+        if (typeof parsed.streak === 'number') state.streak = parsed.streak;
+      } catch (e) {
+        // Ignorar si hay datos corruptos
+      }
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const themeBtnText = document.getElementById('themeBtnText');
+
+      if (state.theme === 'dark') {
+        htmlEl.classList.add('dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (themeBtnText) themeBtnText.textContent = 'Claro';
+      } else {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (themeBtnText) themeBtnText.textContent = 'Nocturno';
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      if (!dom.toastBanner || !dom.toastMessage) return;
+      dom.toastMessage.textContent = msg;
+      dom.toastBanner.classList.remove('-translate-y-20', 'opacity-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        dom.toastBanner.classList.add('-translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function formatMorsePretty(seq) {
+      if (!seq) return '—';
+      return seq.replace(/\./g, '•').replace(/-/g, '—');
+    }
+
+    // =========================================================================
+    // RENDERIZADO E ILUMINACIÓN DE LA TARJETA ELECTRÓNICA PCB
+    // =========================================================================
+    function renderPcbNodes() {
+      if (!dom.pcbNodesLayer) return;
+      const svgNs = 'http://www.w3.org/2000/svg';
+      dom.pcbNodesLayer.innerHTML = '';
+
+      PCB_NODES.forEach(node => {
+        const g = document.createElementNS(svgNs, 'g');
+        g.setAttribute('id', `pcb-node-${node.letter}`);
+        g.setAttribute('class', 'cursor-pointer');
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', `Letra ${node.letter}: ${formatMorsePretty(MORSE_CODE_MAP[node.letter])}`);
+
+        if (node.shape === 'circle') {
+          const pad = document.createElementNS(svgNs, 'circle');
+          pad.setAttribute('id', `pad-${node.letter}`);
+          pad.setAttribute('cx', node.x);
+          pad.setAttribute('cy', node.y);
+          pad.setAttribute('r', '14.5');
+          pad.setAttribute('class', 'pcb-pad-border');
+
+          const core = document.createElementNS(svgNs, 'circle');
+          core.setAttribute('id', `led-${node.letter}`);
+          core.setAttribute('cx', node.x);
+          core.setAttribute('cy', node.y);
+          core.setAttribute('r', '10.2');
+          core.setAttribute('class', 'pcb-led-core');
+
+          g.appendChild(pad);
+          g.appendChild(core);
+        } else {
+          const pad = document.createElementNS(svgNs, 'rect');
+          pad.setAttribute('id', `pad-${node.letter}`);
+          pad.setAttribute('x', node.x - 13);
+          pad.setAttribute('y', node.y - 10.5);
+          pad.setAttribute('width', '26');
+          pad.setAttribute('height', '21');
+          pad.setAttribute('rx', '2.5');
+          pad.setAttribute('class', 'pcb-pad-border');
+
+          const core = document.createElementNS(svgNs, 'rect');
+          core.setAttribute('id', `led-${node.letter}`);
+          core.setAttribute('x', node.x - 8.5);
+          core.setAttribute('y', node.y - 6.2);
+          core.setAttribute('width', '17');
+          core.setAttribute('height', '12.4');
+          core.setAttribute('rx', '1.5');
+          core.setAttribute('class', 'pcb-led-core');
+
+          g.appendChild(pad);
+          g.appendChild(core);
+        }
+
+        const label = document.createElementNS(svgNs, 'text');
+        label.setAttribute('id', `label-${node.letter}`);
+        label.setAttribute('x', node.lx);
+        label.setAttribute('y', node.ly);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('class', 'pcb-letter-label');
+        label.textContent = node.letter;
+        g.appendChild(label);
+
+        g.addEventListener('click', () => inspectAndPlayLetter(node.letter));
+        dom.pcbNodesLayer.appendChild(g);
+      });
+    }
+
+    function clearPcbHighlights() {
+      document.querySelectorAll('.pcb-trace').forEach(el => el.classList.remove('pcb-trace-active'));
+      document.querySelectorAll('.pcb-pad-border').forEach(el => el.classList.remove('pcb-pad-border-active'));
+      document.querySelectorAll('.pcb-led-core').forEach(el => el.classList.remove('pcb-led-lit', 'pcb-led-hint'));
+      document.querySelectorAll('.pcb-letter-label').forEach(el => el.classList.remove('pcb-letter-lit'));
+    }
+
+    function highlightPcbForSequence(seq, isConfirmed = false) {
+      clearPcbHighlights();
+      if (!seq) {
+        updateTargetHintOnPcb();
+        return;
+      }
+
+      const candidateLetter = REVERSE_MORSE_MAP[seq];
+      const node = candidateLetter ? PCB_NODE_BY_LETTER[candidateLetter] : null;
+
+      if (node) {
+        node.traces.forEach(traceId => {
+          const traceEl = document.getElementById(traceId);
+          if (traceEl) traceEl.classList.add('pcb-trace-active');
+        });
+
+        const padEl = document.getElementById(`pad-${node.letter}`);
+        const ledEl = document.getElementById(`led-${node.letter}`);
+        const labelEl = document.getElementById(`label-${node.letter}`);
+
+        if (padEl) padEl.classList.add('pcb-pad-border-active');
+        if (ledEl) ledEl.classList.add(isConfirmed ? 'pcb-led-lit' : 'pcb-led-hint');
+        if (labelEl && isConfirmed) labelEl.classList.add('pcb-letter-lit');
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE AUDIO TELEGRÁFICO (WEB AUDIO API) Y HÁPTICA
+    // =========================================================================
     let audioCtx = null;
     let activeOsc = null;
     let activeGain = null;
@@ -1102,7 +1157,7 @@
         }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        audioCtx.resume();
       }
     }
 
@@ -1111,221 +1166,134 @@
       ensureAudioContext();
       if (!audioCtx || activeOsc) return;
 
-      try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(state.toneFreq, now);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(state.toneFreq, now);
 
-        // Envolvente suave para evitar clics acústicos
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.24, now + 0.012);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.28, now + 0.012);
 
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
 
-        activeOsc = osc;
-        activeGain = gain;
-      } catch (err) {
-        // Ignorar errores de audio en entornos restringidos
-      }
+      activeOsc = osc;
+      activeGain = gain;
     }
 
     function stopTone(immediate = false) {
       if (!activeOsc || !activeGain || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const osc = activeOsc;
-        const gain = activeGain;
-        activeOsc = null;
-        activeGain = null;
+      const now = audioCtx.currentTime;
+      const osc = activeOsc;
+      const gain = activeGain;
+      activeOsc = null;
+      activeGain = null;
 
-        if (immediate) {
-          osc.stop();
-          osc.disconnect();
-        } else {
-          gain.gain.cancelScheduledValues(now);
-          gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.001), now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
-          setTimeout(() => {
-            try {
-              osc.stop();
-              osc.disconnect();
-            } catch (e) {}
-          }, 25);
-        }
+      try {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.001), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (immediate ? 0.005 : 0.025));
+        osc.stop(now + (immediate ? 0.01 : 0.03));
       } catch (err) {
-        activeOsc = null;
-        activeGain = null;
+        // Ignorar si ya fue detenido
       }
     }
 
-    function playChimeSuccess() {
-      if (state.isMuted) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        [880, 1174.66].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.07);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.07 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 0.18);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.07);
-          osc.stop(now + idx * 0.07 + 0.2);
-        });
-      } catch (e) {}
-    }
-
-    /* =========================================================================
-     * 2. RENDERIZADO DE NODOS EN LA TARJETA PCB E ILUMINACIÓN DE PISTAS
-     * ========================================================================= */
-    function formatMorsePretty(seq) {
-      if (!seq) return '—';
-      return seq.replace(/\./g, '•').replace(/-/g, '—').split('').join(' ');
-    }
-
-    function renderPcbNodes() {
-      const svgNS = 'http://www.w3.org/2000/svg';
-      dom.pcbNodesLayer.innerHTML = '';
-
-      PCB_NODES.forEach(node => {
-        const g = document.createElementNS(svgNS, 'g');
-        g.setAttribute('id', `node-${node.letter}`);
-        g.setAttribute('class', 'pcb-node-group');
-        g.setAttribute('data-letter', node.letter);
-
-        if (node.shape === 'circle') {
-          // Borde exterior serigrafiado blanco
-          const outer = document.createElementNS(svgNS, 'circle');
-          outer.setAttribute('cx', node.x);
-          outer.setAttribute('cy', node.y);
-          outer.setAttribute('r', '14.5');
-          outer.setAttribute('fill', '#151618');
-          outer.setAttribute('stroke', '#f3f4f6');
-          outer.setAttribute('stroke-width', '3');
-          outer.setAttribute('class', 'pcb-silkscreen-border');
-          g.appendChild(outer);
-
-          // Pad LED interior
-          const pad = document.createElementNS(svgNS, 'circle');
-          pad.setAttribute('cx', node.x);
-          pad.setAttribute('cy', node.y);
-          pad.setAttribute('r', '9.5');
-          pad.setAttribute('class', 'pcb-led-pad');
-          g.appendChild(pad);
-        } else {
-          // Rectángulo serigrafiado blanco
-          const outer = document.createElementNS(svgNS, 'rect');
-          outer.setAttribute('x', node.x - 14.5);
-          outer.setAttribute('y', node.y - 10.5);
-          outer.setAttribute('width', '29');
-          outer.setAttribute('height', '21');
-          outer.setAttribute('rx', '2');
-          outer.setAttribute('fill', '#151618');
-          outer.setAttribute('stroke', '#f3f4f6');
-          outer.setAttribute('stroke-width', '3');
-          outer.setAttribute('class', 'pcb-silkscreen-border');
-          g.appendChild(outer);
-
-          // Pad LED rectangular interior
-          const pad = document.createElementNS(svgNS, 'rect');
-          pad.setAttribute('x', node.x - 9.5);
-          pad.setAttribute('y', node.y - 6);
-          pad.setAttribute('width', '19');
-          pad.setAttribute('height', '12');
-          pad.setAttribute('rx', '1');
-          pad.setAttribute('class', 'pcb-led-pad');
-          g.appendChild(pad);
-        }
-
-        // Etiqueta de la letra
-        const text = document.createElementNS(svgNS, 'text');
-        text.setAttribute('x', node.lx);
-        text.setAttribute('y', node.ly);
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('fill', '#f3f4f6');
-        text.setAttribute('font-family', "'JetBrains Mono', monospace");
-        text.setAttribute('font-weight', '700');
-        text.setAttribute('font-size', '17');
-        text.setAttribute('class', 'pcb-letter');
-        text.textContent = node.letter;
-        g.appendChild(text);
-
-        // Evento al tocar cualquier letra en la tarjeta PCB
-        g.addEventListener('click', () => {
-          inspectAndPlayLetter(node.letter);
-        });
-
-        dom.pcbNodesLayer.appendChild(g);
-      });
-    }
-
-    // Ilumina las pistas y nodos correspondientes a una secuencia Morse (ej. '-.-')
-    function highlightPcbForSequence(seq, isConfirmed = false) {
-      document.querySelectorAll('.pcb-trace').forEach(tr => tr.classList.remove('active-path'));
-      document.querySelectorAll('.pcb-node-group').forEach(nd => {
-        nd.classList.remove('in-path', 'lit');
-      });
-
-      if (!seq) return;
-
-      // Iluminar cada paso intermedio del árbol dicotómico desde la antena
-      for (let i = 1; i <= seq.length; i++) {
-        const prefix = seq.slice(0, i);
-        const stepLetter = REVERSE_MORSE_MAP[prefix];
-        if (stepLetter) {
-          const traceEl = document.getElementById(`trace-${stepLetter}`);
-          const nodeEl = document.getElementById(`node-${stepLetter}`);
-          if (traceEl) traceEl.classList.add('active-path');
-          if (nodeEl) {
-            if (i === seq.length && isConfirmed) {
-              nodeEl.classList.add('lit');
-            } else {
-              nodeEl.classList.add('in-path');
-            }
-          }
-        }
-      }
-    }
-
-    function updateTargetHintOnPcb() {
-      document.querySelectorAll('.pcb-node-group').forEach(nd => nd.classList.remove('target-hint'));
-      if (state.activeTab === 'training' && state.showHintOnPcb) {
-        const ch = getCurrentTrainingTargetChar();
-        if (ch) {
-          const targetNode = document.getElementById(`node-${ch}`);
-          if (targetNode) targetNode.classList.add('target-hint');
-        }
-      }
-    }
-
-    /* =========================================================================
-     * 3. LÓGICA DEL PULSADOR TELEGRÁFICO Y DECODIFICACIÓN EN TIEMPO REAL
-     * ========================================================================= */
-    let pressStartTime = 0;
-    let isKeyDown = false;
-    let confirmTimer = null;
-    let confirmAnimFrame = null;
-    let confirmStartTime = 0;
-
-    function triggerHapticFeedback(ms = 14) {
+    function triggerHapticFeedback(ms = 18) {
       if (navigator.vibrate) {
         try {
           navigator.vibrate(ms);
-        } catch (err) {
-          // Ignorar si el navegador bloquea vibración
-        }
+        } catch (e) {}
       }
     }
+
+    // =========================================================================
+    // REPRODUCCIÓN AUTOMÁTICA DE SECUENCIAS EN LA TARJETA Y AUDIO
+    // =========================================================================
+    let playbackTimers = [];
+
+    function stopPlayback() {
+      playbackTimers.forEach(t => clearTimeout(t));
+      playbackTimers = [];
+      state.isPlayingSequence = false;
+      stopTone(true);
+    }
+
+    function playMorseString(morseStr, onLetterHighlight = null) {
+      stopPlayback();
+      const cleaned = morseStr.trim();
+      if (!cleaned) return;
+
+      state.isPlayingSequence = true;
+      const dotMs = Math.round(1200 / state.wpm);
+      const dashMs = dotMs * 3;
+      const intraSymbolGap = dotMs;
+      const letterGap = dotMs * 3;
+      const wordGap = dotMs * 7;
+
+      let cursorTime = 20;
+      const words = cleaned.split(/\s*\/\s*/);
+
+      words.forEach((word, wIdx) => {
+        const letters = word.trim().split(/\s+/);
+        letters.forEach((code, lIdx) => {
+          const matchedLetter = REVERSE_MORSE_MAP[code];
+          const tLight = setTimeout(() => {
+            if (matchedLetter) {
+              highlightPcbForSequence(code, true);
+              if (onLetterHighlight) onLetterHighlight(matchedLetter, code);
+            }
+          }, cursorTime);
+          playbackTimers.push(tLight);
+
+          for (let i = 0; i < code.length; i++) {
+            const sym = code[i];
+            if (sym !== '.' && sym !== '-') continue;
+            const dur = sym === '.' ? dotMs : dashMs;
+
+            const tOn = setTimeout(() => startTone(), cursorTime);
+            const tOff = setTimeout(() => stopTone(), cursorTime + dur);
+            playbackTimers.push(tOn, tOff);
+
+            cursorTime += dur + (i < code.length - 1 ? intraSymbolGap : 0);
+          }
+
+          if (lIdx < letters.length - 1) {
+            cursorTime += letterGap;
+          }
+        });
+
+        if (wIdx < words.length - 1) {
+          cursorTime += wordGap;
+        }
+      });
+
+      const tDone = setTimeout(() => {
+        state.isPlayingSequence = false;
+      }, cursorTime + 60);
+      playbackTimers.push(tDone);
+    }
+
+    function inspectAndPlayLetter(letter) {
+      const upper = letter.toUpperCase();
+      const code = MORSE_CODE_MAP[upper];
+      if (!code) return;
+
+      setActiveLetterInfo(upper);
+      playMorseString(code);
+    }
+
+    // =========================================================================
+    // CONTROL DE PULSACIONES Y TEMPORIZADORES DE CONFIRMACIÓN
+    // =========================================================================
+    let isKeyDown = false;
+    let keyDownStartTime = 0;
+    let confirmTimer = null;
+    let confirmAnimFrame = null;
+    let confirmStartTime = 0;
 
     function clearConfirmTimers() {
       if (confirmTimer) {
@@ -1341,65 +1309,94 @@
       }
     }
 
-    function handleKeyPressStart(e) {
-      if (e && e.cancelable) e.preventDefault();
+    function setKeyVisualState(pressed) {
+      const elements = [
+        dom.pcbKeyButton,
+        dom.bigMorseBtn,
+        dom.trainingKeyBtn,
+        dom.cornerLeftSingleBtn,
+        dom.cornerRightSingleBtn
+      ];
+      elements.forEach(el => {
+        if (!el) return;
+        if (pressed) {
+          el.classList.add('active-press', 'scale-95');
+        } else {
+          el.classList.remove('active-press', 'scale-95');
+        }
+      });
+    }
+
+    function handleKeyPressStart() {
       if (isKeyDown) return;
       isKeyDown = true;
-      pressStartTime = performance.now();
-
-      // Cancelar temporizador de confirmación mientras se está pulsando
+      keyDownStartTime = performance.now();
       clearConfirmTimers();
-
-      // Efecto visual en el pulsador de la PCB, botones de esquina y sonido CW
-      dom.pcbKeyButton.classList.add('pressed');
-      if (dom.cornerLeftSingleBtn) dom.cornerLeftSingleBtn.classList.add('active-press');
-      if (dom.cornerRightSingleBtn) dom.cornerRightSingleBtn.classList.add('active-press');
-      triggerHapticFeedback(14);
+      setKeyVisualState(true);
+      triggerHapticFeedback(15);
       startTone();
     }
 
-    function handleKeyPressEnd(e) {
-      if (e && e.cancelable) e.preventDefault();
+    function handleKeyPressEnd() {
       if (!isKeyDown) return;
       isKeyDown = false;
-
-      const duration = performance.now() - pressStartTime;
-      dom.pcbKeyButton.classList.remove('pressed');
-      if (dom.cornerLeftSingleBtn) dom.cornerLeftSingleBtn.classList.remove('active-press');
-      if (dom.cornerRightSingleBtn) dom.cornerRightSingleBtn.classList.remove('active-press');
+      const duration = performance.now() - keyDownStartTime;
+      setKeyVisualState(false);
       stopTone();
 
-      // Determinar punto (.) o raya (-) según el umbral configurado
       const symbol = duration >= state.dashThreshold ? '-' : '.';
+      if (symbol === '-') triggerHapticFeedback(25);
       registerMorseSymbol(symbol);
+    }
+
+    function bindKeyElement(el) {
+      if (!el) return;
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (el.setPointerCapture && e.pointerId !== undefined) {
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        handleKeyPressStart();
+      });
+
+      const releaseHandler = e => {
+        if (e) e.preventDefault();
+        handleKeyPressEnd();
+      };
+
+      el.addEventListener('pointerup', releaseHandler);
+      el.addEventListener('pointercancel', releaseHandler);
     }
 
     function registerMorseSymbol(symbol) {
       if (state.isPlayingSequence) stopPlayback();
 
-      // Limitar longitud máxima de secuencia a 5 señales
       if (state.currentStream.length >= 5) {
         state.currentStream = '';
       }
 
       state.currentStream += symbol;
       const pretty = formatMorsePretty(state.currentStream);
-      dom.currentMorseStream.textContent = pretty;
+      if (dom.currentMorseStream) dom.currentMorseStream.textContent = pretty;
       if (dom.trainingLiveStream) dom.trainingLiveStream.textContent = pretty;
 
       const candidate = REVERSE_MORSE_MAP[state.currentStream];
-      if (candidate) {
-        dom.liveCandidateBadge.textContent = `Candidata: ${candidate}`;
-        dom.liveCandidateBadge.className = 'text-xs font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold';
-      } else {
-        dom.liveCandidateBadge.textContent = 'Secuencia sin letra';
-        dom.liveCandidateBadge.className = 'text-xs font-mono px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold';
+      if (dom.cardLiveStatusLine) {
+        dom.cardLiveStatusLine.textContent = candidate
+          ? `Señal: ${pretty}  →  ${candidate}`
+          : `Señal: ${pretty}`;
+      }
+      if (dom.liveCandidateBadge) {
+        if (candidate) {
+          dom.liveCandidateBadge.textContent = `Candidata: ${candidate}`;
+          dom.liveCandidateBadge.className = 'text-xs font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold';
+        } else {
+          dom.liveCandidateBadge.textContent = 'Secuencia sin letra';
+          dom.liveCandidateBadge.className = 'text-xs font-mono px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold';
+        }
       }
 
-      // Iluminar ruta parcial en la PCB
       highlightPcbForSequence(state.currentStream, false);
-
-      // Iniciar cuenta regresiva para confirmar la letra tras la pausa configurada
       scheduleLetterConfirmation();
     }
 
@@ -1410,7 +1407,7 @@
       function animateBar() {
         const elapsed = performance.now() - confirmStartTime;
         const pct = Math.min(100, (elapsed / state.letterPause) * 100);
-        dom.confirmProgressBar.style.width = `${pct}%`;
+        if (dom.confirmProgressBar) dom.confirmProgressBar.style.width = `${pct}%`;
         if (pct < 100 && !isKeyDown) {
           confirmAnimFrame = requestAnimationFrame(animateBar);
         }
@@ -1426,17 +1423,20 @@
       clearConfirmTimers();
       const seq = state.currentStream;
       state.currentStream = '';
-      dom.currentMorseStream.textContent = '—';
+      if (dom.currentMorseStream) dom.currentMorseStream.textContent = '—';
       if (dom.trainingLiveStream) dom.trainingLiveStream.textContent = '—';
 
       if (!seq) return;
       const matchedLetter = REVERSE_MORSE_MAP[seq];
 
       if (matchedLetter) {
-        // Encender el LED de la letra confirmada en la PCB
         highlightPcbForSequence(seq, true);
         setActiveLetterInfo(matchedLetter);
         registerMasteredLetter(matchedLetter);
+
+        if (dom.cardLiveStatusLine) {
+          dom.cardLiveStatusLine.textContent = `Letra iluminada: ${matchedLetter} (${formatMorsePretty(seq)})`;
+        }
 
         if (state.activeTab === 'training') {
           evaluateTrainingInput(matchedLetter);
@@ -1444,7 +1444,8 @@
           appendDecodedChar(matchedLetter);
         }
       } else {
-        dom.liveCandidateBadge.textContent = 'Combinación no válida';
+        if (dom.liveCandidateBadge) dom.liveCandidateBadge.textContent = 'Combinación no válida';
+        if (dom.cardLiveStatusLine) dom.cardLiveStatusLine.textContent = 'Combinación no válida';
         highlightPcbForSequence('', false);
         showToast(`La combinación "${formatMorsePretty(seq)}" no corresponde a una letra A-Z`);
       }
@@ -1453,138 +1454,74 @@
     function setActiveLetterInfo(letter) {
       state.activeLetter = letter;
       const code = MORSE_CODE_MAP[letter] || '';
-      dom.activeLetterDisplay.textContent = letter;
-      dom.activeLetterCode.textContent = formatMorsePretty(code);
-      dom.letterMnemonicText.textContent = LETTER_MNEMONICS[letter] || '';
-      dom.liveCandidateBadge.textContent = `Confirmada: ${letter}`;
+      if (dom.activeLetterDisplay) dom.activeLetterDisplay.textContent = letter;
+      if (dom.activeLetterCode) dom.activeLetterCode.textContent = formatMorsePretty(code);
+      if (dom.letterMnemonicText) dom.letterMnemonicText.textContent = LETTER_MNEMONICS[letter] || '';
+      if (dom.liveCandidateBadge) dom.liveCandidateBadge.textContent = `Confirmada: ${letter}`;
+      if (dom.cardLiveStatusLine) {
+        dom.cardLiveStatusLine.textContent = `Letra: ${letter} (${formatMorsePretty(code)})`;
+      }
     }
 
-    function appendDecodedChar(ch) {
-      state.decodedText += ch;
+    function appendDecodedChar(char) {
+      state.decodedText += char;
       renderDecodedOutput();
     }
 
     function renderDecodedOutput() {
+      if (!dom.decodedOutputBox) return;
       if (!state.decodedText) {
-        dom.decodedOutput.innerHTML = '<span class="text-slate-400 dark:text-zinc-600 text-sm font-sans font-normal">Tus letras confirmadas aparecerán aquí...</span>';
+        dom.decodedOutputBox.innerHTML = '<span class="text-slate-400 dark:text-zinc-600 font-normal text-sm">Tus letras confirmadas aparecerán aquí...</span>';
       } else {
-        dom.decodedOutput.textContent = state.decodedText;
+        dom.decodedOutputBox.textContent = state.decodedText;
       }
     }
 
     function registerMasteredLetter(letter) {
       if (!state.masteredLetters.has(letter)) {
         state.masteredLetters.add(letter);
-        dom.masteredCountBadge.textContent = state.masteredLetters.size;
+        if (dom.masteredCountBadge) dom.masteredCountBadge.textContent = state.masteredLetters.size;
+        const homeCountEl = document.getElementById('homeMasteredCount');
+        if (homeCountEl) homeCountEl.textContent = state.masteredLetters.size;
         renderAlphabetReferenceGrid();
         checkAchievements();
         saveState();
       }
     }
 
-    /* =========================================================================
-     * 4. REPRODUCCIÓN AUDIOVISUAL EN LA TARJETA PCB (LETRA O FRASE)
-     * ========================================================================= */
-    let playbackTimers = [];
-
-    function stopPlayback() {
-      playbackTimers.forEach(id => clearTimeout(id));
-      playbackTimers = [];
-      state.isPlayingSequence = false;
-      stopTone(true);
-    }
-
-    function inspectAndPlayLetter(letter) {
-      const upper = letter.toUpperCase();
-      const code = MORSE_CODE_MAP[upper];
-      if (!code) return;
-
-      stopPlayback();
-      setActiveLetterInfo(upper);
-      highlightPcbForSequence(code, true);
-
-      const dotMs = 110;
-      const dashMs = dotMs * 3;
-      const gapMs = dotMs;
-      let cursor = 0;
-      state.isPlayingSequence = true;
-
-      code.split('').forEach((sym, idx) => {
-        const dur = sym === '-' ? dashMs : dotMs;
-        const partial = code.slice(0, idx + 1);
-
-        playbackTimers.push(setTimeout(() => {
-          highlightPcbForSequence(partial, idx === code.length - 1);
-          startTone();
-        }, cursor));
-
-        playbackTimers.push(setTimeout(() => {
-          stopTone();
-        }, cursor + dur));
-
-        cursor += dur + gapMs;
-      });
-
-      playbackTimers.push(setTimeout(() => {
-        state.isPlayingSequence = false;
-        highlightPcbForSequence(code, true);
-      }, cursor));
-    }
-
-    function playMorseSequenceText(text) {
-      stopPlayback();
-      const clean = normalizeSpanishText(text);
-      if (!clean) return;
-
-      const dotMs = Math.round(1200 / state.wpm);
-      const dashMs = dotMs * 3;
-      const intraGap = dotMs;
-      const letterGap = dotMs * 3;
-      const wordGap = dotMs * 7;
-
-      let cursor = 0;
-      state.isPlayingSequence = true;
-      showToast('Transmitiendo mensaje en la tarjeta PCB...');
-
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i];
-        if (ch === ' ') {
-          cursor += wordGap;
-          continue;
+    function checkAchievements() {
+      let unlockedNew = false;
+      ACHIEVEMENTS_LIST.forEach(ach => {
+        if (!state.achievements.has(ach.id) && ach.check(state)) {
+          state.achievements.add(ach.id);
+          unlockedNew = true;
+          showToast(`🏆 Medalla desbloqueada: ${ach.title}`);
         }
-        const code = MORSE_CODE_MAP[ch];
-        if (!code) continue;
-
-        playbackTimers.push(setTimeout(() => {
-          setActiveLetterInfo(ch);
-          highlightPcbForSequence(code, true);
-        }, cursor));
-
-        code.split('').forEach(sym => {
-          const dur = sym === '-' ? dashMs : dotMs;
-          playbackTimers.push(setTimeout(() => startTone(), cursor));
-          playbackTimers.push(setTimeout(() => stopTone(), cursor + dur));
-          cursor += dur + intraGap;
-        });
-
-        cursor += (letterGap - intraGap);
+      });
+      if (unlockedNew) {
+        renderAchievements();
+        saveState();
       }
-
-      playbackTimers.push(setTimeout(() => {
-        state.isPlayingSequence = false;
-        showToast('Transmisión finalizada');
-      }, cursor + 50));
     }
 
-    /* =========================================================================
-     * 5. MODO ACADEMIA Y ENTRENAMIENTO GAMIFICADO
-     * ========================================================================= */
-    function getCurrentTrainingTargetChar() {
-      const target = String(state.challengeTarget || 'E');
-      return target[state.wordCharIndex] || target[0];
+    function renderAchievements() {
+      const grid = document.getElementById('achievementsGrid');
+      if (!grid) return;
+      grid.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
+        const unlocked = state.achievements.has(ach.id);
+        return `
+          <div class="p-3 rounded-2xl border ${unlocked ? 'bg-amber-500/15 border-amber-500/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 opacity-60'}">
+            <div class="text-xs font-extrabold ${unlocked ? 'text-amber-600 dark:text-amber-400' : ''}">${unlocked ? '🏅' : '🔒'} ${ach.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">${ach.desc}</div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function generateNewChallenge() {
+    // =========================================================================
+    // ACADEMIA GAMIFICADA Y RETOS
+    // =========================================================================
+    function pickNextChallenge() {
       const pool = TRAINING_LEVELS[state.trainingLevel] || TRAINING_LEVELS[1];
       let next = pool[Math.floor(Math.random() * pool.length)];
       if (pool.length > 1 && next === state.challengeTarget) {
@@ -1593,175 +1530,183 @@
       state.challengeTarget = next;
       state.wordCharIndex = 0;
       renderChallengeUI();
+
+      if (state.challengeMode === 'listen') {
+        playCurrentChallengeAudio();
+      }
+    }
+
+    function updateTargetHintOnPcb() {
+      if (state.activeTab !== 'training' || !state.showHintOnPcb) return;
+      const targetChar = state.challengeTarget[state.wordCharIndex] || state.challengeTarget[0];
+      const code = MORSE_CODE_MAP[targetChar];
+      if (!code) return;
+      clearPcbHighlights();
+      const node = PCB_NODE_BY_LETTER[targetChar];
+      if (node) {
+        node.traces.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('pcb-trace-active');
+        });
+        const led = document.getElementById(`led-${targetChar}`);
+        if (led) led.classList.add('pcb-led-hint');
+      }
     }
 
     function renderChallengeUI() {
-      const promptEl = document.getElementById('challengePromptText');
-      const targetEl = document.getElementById('challengeTargetDisplay');
-      const hintEl = document.getElementById('challengeHintCode');
-      const wordBox = document.getElementById('wordProgressContainer');
+      const targetDisplay = document.getElementById('challengeTargetDisplay');
+      const promptLabel = document.getElementById('challengePromptLabel');
+      const hintBox = document.getElementById('challengeHintBox');
       const listenGrid = document.getElementById('listenOptionsGrid');
+      const transmitArea = document.getElementById('transmitChallengeKeyArea');
 
-      const isWord = state.challengeTarget.length > 1;
-      const currentChar = getCurrentTrainingTargetChar();
-      const code = MORSE_CODE_MAP[currentChar] || '';
+      if (!targetDisplay) return;
 
-      updateTargetHintOnPcb();
+      const target = state.challengeTarget;
+      const currentChar = target[state.wordCharIndex] || target[0];
 
       if (state.challengeMode === 'transmit') {
-        promptEl.textContent = isWord
-          ? 'Transmite cada letra de la palabra en la tarjeta PCB:'
-          : 'Transmite la siguiente letra usando el pulsador de la tarjeta PCB:';
-        targetEl.textContent = state.challengeTarget;
-        hintEl.textContent = `Secuencia guía para "${currentChar}": ${formatMorsePretty(code)}`;
+        promptLabel.textContent = target.length > 1
+          ? `Transmite la palabra letra por letra (${state.wordCharIndex + 1}/${target.length}):`
+          : 'Transmite la siguiente letra en el pulsador:';
+
+        if (target.length > 1) {
+          targetDisplay.innerHTML = target.split('').map((ch, idx) => {
+            if (idx < state.wordCharIndex) return `<span class="text-emerald-500">${ch}</span>`;
+            if (idx === state.wordCharIndex) return `<span class="underline decoration-amber-500">${ch}</span>`;
+            return `<span class="opacity-45">${ch}</span>`;
+          }).join('');
+        } else {
+          targetDisplay.textContent = target;
+        }
+
         listenGrid.classList.add('hidden');
+        listenGrid.classList.remove('grid');
+        transmitArea.classList.remove('hidden');
       } else {
-        promptEl.textContent = 'Escucha la señal telegráfica y selecciona qué letra suena:';
-        targetEl.textContent = '🎧 ?';
-        hintEl.textContent = 'Pulsa "Escuchar Ejemplo" para repetir el audio';
+        promptLabel.textContent = 'Escucha el sonido telegráfico y elige la letra correcta:';
+        targetDisplay.textContent = '🎧 ?';
+        transmitArea.classList.add('hidden');
         listenGrid.classList.remove('hidden');
-        renderListenOptions(currentChar);
-        inspectAndPlayLetter(currentChar);
-      }
+        listenGrid.classList.add('grid');
 
-      if (isWord) {
-        wordBox.classList.remove('hidden');
-        wordBox.innerHTML = state.challengeTarget.split('').map((ch, idx) => {
-          const done = idx < state.wordCharIndex;
-          const active = idx === state.wordCharIndex;
-          const cls = done
-            ? 'bg-emerald-600 text-white border-emerald-500'
-            : active
-              ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500'
-              : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 border-transparent';
-          return `<span class="w-9 h-9 rounded-xl border-2 font-mono font-extrabold flex items-center justify-center ${cls}">${ch}</span>`;
-        }).join('');
-      } else {
-        wordBox.classList.add('hidden');
-      }
-    }
+        const allLetters = Object.keys(MORSE_CODE_MAP);
+        const options = new Set([currentChar]);
+        while (options.size < 4) {
+          options.add(allLetters[Math.floor(Math.random() * allLetters.length)]);
+        }
+        const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+        listenGrid.innerHTML = shuffled.map(opt => `
+          <button type="button" data-listen-opt="${opt}"
+            class="py-3 rounded-xl font-extrabold text-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 hover:border-amber-500 transition">
+            ${opt}
+          </button>
+        `).join('');
 
-    function renderListenOptions(correctChar) {
-      const listenGrid = document.getElementById('listenOptionsGrid');
-      const allLetters = Object.keys(MORSE_CODE_MAP);
-      const options = new Set([correctChar]);
-      while (options.size < 4) {
-        options.add(allLetters[Math.floor(Math.random() * allLetters.length)]);
-      }
-      const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
-
-      listenGrid.innerHTML = shuffled.map(ch => `
-        <button type="button" data-guess="${ch}"
-          class="listen-guess-btn py-3 px-4 rounded-2xl font-mono font-extrabold text-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:border-emerald-500 transition">
-          ${ch}
-        </button>
-      `).join('');
-
-      listenGrid.querySelectorAll('.listen-guess-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          evaluateTrainingInput(btn.getAttribute('data-guess'));
+        listenGrid.querySelectorAll('[data-listen-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            evaluateTrainingInput(btn.getAttribute('data-listen-opt'));
+          });
         });
-      });
+      }
+
+      if (state.showHintOnPcb) {
+        const code = MORSE_CODE_MAP[currentChar] || '';
+        hintBox.textContent = `Código de "${currentChar}": ${formatMorsePretty(code)}`;
+        updateTargetHintOnPcb();
+      } else {
+        hintBox.textContent = 'Pista oculta (pulsa "Mostrar pista en PCB")';
+      }
     }
 
-    function evaluateTrainingInput(letter) {
-      const expected = getCurrentTrainingTargetChar();
-      if (letter === expected) {
-        playChimeSuccess();
-        state.wordCharIndex++;
+    function playCurrentChallengeAudio() {
+      const target = state.challengeTarget;
+      const morseWords = target.split('').map(c => MORSE_CODE_MAP[c] || '').join(' ');
+      playMorseString(morseWords);
+    }
 
-        if (state.wordCharIndex >= state.challengeTarget.length) {
+    function evaluateTrainingInput(inputLetter) {
+      const target = state.challengeTarget;
+      const expectedChar = target[state.wordCharIndex] || target[0];
+
+      if (inputLetter === expectedChar) {
+        state.wordCharIndex++;
+        if (state.wordCharIndex >= target.length) {
           state.streak++;
           state.score += 10 * state.trainingLevel;
           updateTrainingStats();
-          showToast(`¡Excelente! Completaste "${state.challengeTarget}" (+${10 * state.trainingLevel} pts)`);
-          setTimeout(() => generateNewChallenge(), 650);
+          checkAchievements();
+          saveState();
+          showToast(`¡Excelente! "${target}" completado (+${10 * state.trainingLevel} pts)`);
+          setTimeout(() => pickNextChallenge(), 650);
         } else {
           renderChallengeUI();
         }
       } else {
         state.streak = 0;
         updateTrainingStats();
-        showToast(`Enviaste "${letter}", pero se esperaba "${expected}" (${formatMorsePretty(MORSE_CODE_MAP[expected])})`);
+        showToast(`Enviaste "${inputLetter}", pero se esperaba "${expectedChar}"`);
       }
     }
 
     function updateTrainingStats() {
-      document.getElementById('streakCounter').textContent = state.streak;
-      document.getElementById('scoreCounter').textContent = state.score;
+      const streakEl = document.getElementById('streakCounter');
+      const scoreEl = document.getElementById('scoreCounter');
+      if (streakEl) streakEl.textContent = state.streak;
+      if (scoreEl) scoreEl.textContent = state.score;
     }
 
-    function checkAchievements() {
-      ACHIEVEMENTS_LIST.forEach(ach => {
-        if (!state.achievements.has(ach.id) && ach.check(state)) {
-          state.achievements.add(ach.id);
-          showToast(`🏆 Insignia desbloqueada: ${ach.title}`);
-        }
-      });
-      renderAchievements();
-    }
-
-    function renderAchievements() {
-      const grid = document.getElementById('achievementsGrid');
-      if (!grid) return;
-      grid.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
-        const unlocked = state.achievements.has(ach.id) || ach.check(state);
-        return `
-          <div class="p-3 rounded-2xl border ${unlocked ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 opacity-55'}">
-            <div class="text-xs font-extrabold ${unlocked ? 'text-emerald-600 dark:text-emerald-400' : ''}">
-              ${unlocked ? '🏅' : '🔒'} ${ach.title}
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">${ach.desc}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* =========================================================================
-     * 6. TRADUCTOR BIDIRECCIONAL Y TABLA DE REFERENCIA A-Z
-     * ========================================================================= */
-    function normalizeSpanishText(str) {
-      return str
+    // =========================================================================
+    // TRADUCTOR BIDIRECCIONAL TEXTO <-> MORSE
+    // =========================================================================
+    function textToMorse(text) {
+      const normalized = text
         .toUpperCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^A-Z\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
+        .replace(/Ñ/g, 'N');
 
-    function textToMorse(text) {
-      const clean = normalizeSpanishText(text);
-      if (!clean) return '';
-      return clean
-        .split(' ')
-        .map(word => word.split('').map(ch => MORSE_CODE_MAP[ch] || '').join(' '))
+      return normalized
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(word =>
+          word
+            .split('')
+            .map(ch => MORSE_CODE_MAP[ch] || '')
+            .filter(Boolean)
+            .join(' ')
+        )
         .join(' / ');
     }
 
     function morseToText(morse) {
-      if (!morse.trim()) return '';
-      const normalized = morse
-        .replace(/•/g, '.')
-        .replace(/[—–]/g, '-')
-        .trim();
-
+      const normalized = morse.replace(/•/g, '.').replace(/—/g, '-');
       return normalized
+        .trim()
         .split(/\s*\/\s*/)
-        .map(wordGroup =>
-          wordGroup
+        .map(word =>
+          word
             .trim()
             .split(/\s+/)
-            .map(token => REVERSE_MORSE_MAP[token] || '?')
+            .map(code => REVERSE_MORSE_MAP[code] || '')
             .join('')
         )
         .join(' ');
     }
 
+    // =========================================================================
+    // TABLA INTERACTIVA A - Z (PANTALLA PRINCIPAL Y GUÍA)
+    // =========================================================================
     function renderAlphabetReferenceGrid() {
-      const grid = document.getElementById('alphabetReferenceGrid');
-      if (!grid) return;
-      grid.innerHTML = Object.entries(MORSE_CODE_MAP).map(([letter, code]) => {
+      const targets = [
+        document.getElementById('alphabetReferenceGrid'),
+        document.getElementById('homeAlphabetGrid')
+      ].filter(Boolean);
+
+      if (!targets.length) return;
+
+      const htmlMarkup = Object.entries(MORSE_CODE_MAP).map(([letter, code]) => {
         const isMastered = state.masteredLetters.has(letter);
         return `
           <button type="button" data-ref-letter="${letter}"
@@ -1784,180 +1729,159 @@
         `;
       }).join('');
 
-      grid.querySelectorAll('[data-ref-letter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          inspectAndPlayLetter(btn.getAttribute('data-ref-letter'));
+      targets.forEach(grid => {
+        grid.innerHTML = htmlMarkup;
+        grid.querySelectorAll('[data-ref-letter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            inspectAndPlayLetter(btn.getAttribute('data-ref-letter'));
+          });
         });
       });
     }
 
-    /* =========================================================================
-     * 7. PERSISTENCIA LOCALSTORAGE, TEMA Y NOTIFICACIONES
-     * ========================================================================= */
-    function applyTheme() {
-      const html = document.documentElement;
-      const sunIcon = document.getElementById('sunIcon');
-      const moonIcon = document.getElementById('moonIcon');
-      const themeText = document.getElementById('themeBtnText');
-
-      if (state.theme === 'dark') {
-        html.classList.add('dark');
-        if (sunIcon) sunIcon.classList.remove('hidden');
-        if (moonIcon) moonIcon.classList.add('hidden');
-        if (themeText) themeText.textContent = 'Claro';
-      } else {
-        html.classList.remove('dark');
-        if (sunIcon) sunIcon.classList.add('hidden');
-        if (moonIcon) moonIcon.classList.remove('hidden');
-        if (themeText) themeText.textContent = 'Nocturno';
-      }
-    }
-
-    function saveState() {
-      try {
-        const payload = {
-          theme: state.theme,
-          dashThreshold: state.dashThreshold,
-          letterPause: state.letterPause,
-          toneFreq: state.toneFreq,
-          wpm: state.wpm,
-          masteredLetters: Array.from(state.masteredLetters),
-          achievements: Array.from(state.achievements),
-          score: state.score
-        };
-        localStorage.setItem('mandragora_morse_pcb_v1', JSON.stringify(payload));
-      } catch (e) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem('mandragora_morse_pcb_v1');
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data.theme === 'light' || data.theme === 'dark') state.theme = data.theme;
-        if (typeof data.dashThreshold === 'number') state.dashThreshold = data.dashThreshold;
-        if (typeof data.letterPause === 'number') state.letterPause = data.letterPause;
-        if (typeof data.toneFreq === 'number') state.toneFreq = data.toneFreq;
-        if (typeof data.wpm === 'number') state.wpm = data.wpm;
-        if (Array.isArray(data.masteredLetters)) state.masteredLetters = new Set(data.masteredLetters);
-        if (Array.isArray(data.achievements)) state.achievements = new Set(data.achievements);
-        if (typeof data.score === 'number') state.score = data.score;
-      } catch (e) {}
-    }
-
-    let toastTimeout = null;
-    function showToast(msg) {
-      dom.toastMessage.textContent = msg;
-      dom.toastBanner.classList.remove('-translate-y-20', 'opacity-0');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        dom.toastBanner.classList.add('-translate-y-20', 'opacity-0');
-      }, 2800);
-    }
-
-    /* =========================================================================
-     * 8. INICIALIZACIÓN, MINI MENÚ SUPERIOR IZQUIERDO Y CONTROLES DE ESQUINA
-     * ========================================================================= */
-    function bindKeyElement(el) {
-      if (!el) return;
-      el.addEventListener('pointerdown', handleKeyPressStart);
-      el.addEventListener('pointerup', handleKeyPressEnd);
-      el.addEventListener('pointerleave', () => {
-        if (isKeyDown) handleKeyPressEnd();
-      });
-      el.addEventListener('pointercancel', () => {
-        if (isKeyDown) handleKeyPressEnd();
-      });
-      el.addEventListener('contextmenu', e => e.preventDefault());
-    }
-
+    // =========================================================================
+    // MODOS DE ENTRADA Y NAVEGACIÓN ENTRE PANTALLA PRINCIPAL Y TARJETA PCB
+    // =========================================================================
     function setInputMode(mode) {
       state.inputMode = mode;
       const modeSingleBtn = document.getElementById('modeSingleKeyBtn');
       const modeDualBtn = document.getElementById('modeDualKeyBtn');
-      const menuSingleBtn = document.getElementById('menuModeSingleBtn');
-      const menuDualBtn = document.getElementById('menuModeDualBtn');
+      const homeSingleBtn = document.getElementById('homeModeSingleBtn');
+      const homeDualBtn = document.getElementById('homeModeDualBtn');
       const singleContainer = document.getElementById('singleKeyContainer');
       const dualContainer = document.getElementById('dualKeyContainer');
       const cornerSingleGroup = document.getElementById('cornerSingleGroup');
       const cornerDualGroup = document.getElementById('cornerDualGroup');
 
       if (mode === 'single') {
-        singleContainer.classList.remove('hidden');
-        dualContainer.classList.add('hidden');
-        cornerSingleGroup.classList.remove('hidden');
-        cornerDualGroup.classList.add('hidden');
+        if (singleContainer) singleContainer.classList.remove('hidden');
+        if (dualContainer) {
+          dualContainer.classList.add('hidden');
+          dualContainer.classList.remove('grid');
+        }
+        if (cornerSingleGroup) cornerSingleGroup.classList.remove('hidden');
+        if (cornerDualGroup) cornerDualGroup.classList.add('hidden');
 
-        modeSingleBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        modeDualBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        menuSingleBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        menuSingleBtn.classList.remove('text-slate-500', 'dark:text-zinc-400');
-        menuDualBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        menuDualBtn.classList.add('text-slate-500', 'dark:text-zinc-400');
+        if (modeSingleBtn) modeSingleBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
+        if (modeDualBtn) modeDualBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
+        if (homeSingleBtn && homeDualBtn) {
+          homeSingleBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-600 text-white';
+          homeDualBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
+        }
       } else {
-        dualContainer.classList.remove('hidden');
-        singleContainer.classList.add('hidden');
-        cornerDualGroup.classList.remove('hidden');
-        cornerSingleGroup.classList.add('hidden');
+        if (dualContainer) {
+          dualContainer.classList.remove('hidden');
+          dualContainer.classList.add('grid');
+        }
+        if (singleContainer) singleContainer.classList.add('hidden');
+        if (cornerDualGroup) cornerDualGroup.classList.remove('hidden');
+        if (cornerSingleGroup) cornerSingleGroup.classList.add('hidden');
 
-        modeDualBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        modeSingleBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        menuDualBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        menuDualBtn.classList.remove('text-slate-500', 'dark:text-zinc-400');
-        menuSingleBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
-        menuSingleBtn.classList.add('text-slate-500', 'dark:text-zinc-400');
+        if (modeDualBtn) modeDualBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
+        if (modeSingleBtn) modeSingleBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'shadow-sm');
+        if (homeSingleBtn && homeDualBtn) {
+          homeDualBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-600 text-white';
+          homeSingleBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
+        }
       }
     }
 
-    function updateCornerPadVisibility() {
-      const container = document.getElementById('mobileCornerControls');
-      const badge = document.getElementById('toggleCornerPadBtn');
-      if (state.cornerPadMode === 'auto') {
-        container.className = 'lg:hidden pointer-events-none';
-        badge.textContent = 'Auto / Móvil';
-      } else if (state.cornerPadMode === 'always') {
-        container.className = 'block pointer-events-none';
-        badge.textContent = 'Siempre ON';
-      } else {
-        container.className = 'hidden pointer-events-none';
-        badge.textContent = 'Ocultos';
-      }
+    function showHomeScreen() {
+      stopPlayback();
+      state.currentScreen = 'home';
+      dom.homeStudyScreen.classList.remove('hidden');
+      dom.pcbInteractiveScreen.classList.add('hidden');
+      dom.mobileCornerControls.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function enterCardScreen(tab = 'card-only') {
+      state.currentScreen = 'card';
+      state.activeTab = tab;
+      dom.homeStudyScreen.classList.add('hidden');
+      dom.pcbInteractiveScreen.classList.remove('hidden');
+      dom.mobileCornerControls.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isTarget = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('bg-zinc-900', isTarget);
+        b.classList.toggle('text-white', isTarget);
+        b.classList.toggle('dark:bg-zinc-100', isTarget);
+        b.classList.toggle('dark:text-zinc-900', isTarget);
+        b.classList.toggle('text-slate-700', !isTarget);
+        b.classList.toggle('dark:text-zinc-200', !isTarget);
+      });
+
+      if (tab === 'card-only') {
+        dom.panelsColumn.classList.add('hidden');
+        dom.pcbColumn.classList.remove('lg:col-span-5');
+        dom.pcbColumn.classList.add('lg:col-span-12');
+      } else {
+        dom.panelsColumn.classList.remove('hidden');
+        dom.pcbColumn.classList.remove('lg:col-span-12');
+        dom.pcbColumn.classList.add('lg:col-span-5');
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById(`tab-${tab}`);
+        if (panel) panel.classList.remove('hidden');
+
+        if (tab === 'training') {
+          renderChallengeUI();
+        } else {
+          updateTargetHintOnPcb();
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN GENERAL DE EVENTOS Y APLICACIÓN
+    // =========================================================================
     function initApp() {
       loadState();
       applyTheme();
       renderPcbNodes();
       renderAlphabetReferenceGrid();
       renderAchievements();
-      dom.masteredCountBadge.textContent = state.masteredLetters.size;
+      if (dom.masteredCountBadge) dom.masteredCountBadge.textContent = state.masteredLetters.size;
+      const homeCountEl = document.getElementById('homeMasteredCount');
+      if (homeCountEl) homeCountEl.textContent = state.masteredLetters.size;
       updateTrainingStats();
 
       // Sincronizar sliders con estado guardado
       const dashSlider = document.getElementById('dashThresholdSlider');
-      const menuDashSlider = document.getElementById('menuDashThresholdSlider');
+      const homeDashSlider = document.getElementById('homeDashThresholdSlider');
       const pauseSlider = document.getElementById('letterPauseSlider');
+      const homePauseSlider = document.getElementById('homeLetterPauseSlider');
       const freqSlider = document.getElementById('toneFreqSlider');
+      const homeFreqSlider = document.getElementById('homeToneFreqSlider');
       const wpmSlider = document.getElementById('wpmSlider');
 
       dashSlider.value = state.dashThreshold;
-      menuDashSlider.value = state.dashThreshold;
+      homeDashSlider.value = state.dashThreshold;
       document.getElementById('dashThresholdVal').textContent = `${state.dashThreshold} ms`;
-      document.getElementById('menuDashThresholdVal').textContent = `${state.dashThreshold} ms`;
+      document.getElementById('homeDashThresholdVal').textContent = `${state.dashThreshold} ms`;
+
       pauseSlider.value = state.letterPause;
+      homePauseSlider.value = state.letterPause;
       document.getElementById('letterPauseVal').textContent = `${state.letterPause} ms`;
+      document.getElementById('homeLetterPauseVal').textContent = `${state.letterPause} ms`;
+
       freqSlider.value = state.toneFreq;
+      homeFreqSlider.value = state.toneFreq;
       document.getElementById('toneFreqVal').textContent = `${state.toneFreq} Hz`;
+      document.getElementById('homeToneFreqVal').textContent = `${state.toneFreq} Hz`;
+
       wpmSlider.value = state.wpm;
       document.getElementById('wpmDisplay').textContent = `${state.wpm} WPM`;
 
-      // Lógica del Mini Menú Colapsable en Esquina Superior Izquierda
+      // Mini Menú Colapsable (solo 3 rayitas)
       const menuWrapper = document.getElementById('topLeftMenuWrapper');
       const menuToggleBtn = document.getElementById('miniMenuToggleBtn');
       const menuPopover = document.getElementById('miniMenuPopover');
       const hamburgerIcon = document.getElementById('menuHamburgerIcon');
       const closeIcon = document.getElementById('menuCloseIcon');
-      const menuCurrentLabel = document.getElementById('miniMenuCurrentLabel');
 
       function setMiniMenuOpen(isOpen) {
         menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
@@ -1978,21 +1902,27 @@
         setMiniMenuOpen(!isCurrentlyOpen);
       });
 
-      // Cerrar automáticamente el mini menú al hacer clic fuera de él
       document.addEventListener('pointerdown', e => {
         if (!menuPopover.classList.contains('hidden') && !menuWrapper.contains(e.target)) {
           setMiniMenuOpen(false);
         }
       });
 
-      // Vincular eventos táctiles/ratón a los pulsadores principales y de esquinas inferiores
+      // Navegación Pantalla Principal <-> Tarjeta PCB
+      document.getElementById('startCardModeBtn').addEventListener('click', () => enterCardScreen('card-only'));
+      document.getElementById('startWithConsoleBtn').addEventListener('click', () => enterCardScreen('explorer'));
+      document.getElementById('goHomeScreenBtn').addEventListener('click', () => {
+        setMiniMenuOpen(false);
+        showHomeScreen();
+      });
+
+      // Pulsadores táctiles/ratón
       bindKeyElement(dom.pcbKeyButton);
       bindKeyElement(dom.bigMorseBtn);
       bindKeyElement(dom.trainingKeyBtn);
       bindKeyElement(dom.cornerLeftSingleBtn);
       bindKeyElement(dom.cornerRightSingleBtn);
 
-      // Función auxiliar para envío instantáneo de Punto / Raya (consola y esquinas inferiores)
       function triggerInstantDot(btnEl) {
         if (btnEl) {
           btnEl.classList.add('active-press');
@@ -2015,7 +1945,6 @@
         registerMorseSymbol('-');
       }
 
-      // Botones separados Punto / Raya en consola y en esquinas inferiores
       dom.dotBtn.addEventListener('pointerdown', e => {
         e.preventDefault();
         triggerInstantDot(dom.dotBtn);
@@ -2033,7 +1962,7 @@
         triggerInstantDash(dom.cornerRightDashBtn);
       });
 
-      // Barra espaciadora como pulsador de telégrafo (cuando no se escribe en inputs)
+      // Barra espaciadora como pulsador de telégrafo
       window.addEventListener('keydown', e => {
         const tag = document.activeElement ? document.activeElement.tagName : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -2054,61 +1983,24 @@
         }
       });
 
-      // Navegación entre pestañas desde el mini menú (cierra el menú al seleccionar)
+      // Pestañas del mini menú
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.getAttribute('data-tab');
-          const shortName = btn.getAttribute('data-short') || 'Práctica';
-          state.activeTab = tab;
-          menuCurrentLabel.textContent = `Menú • ${shortName}`;
-
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('bg-amber-600', 'text-white', 'shadow-sm');
-            b.classList.add('text-slate-700', 'dark:text-zinc-200');
-          });
-          btn.classList.add('bg-amber-600', 'text-white', 'shadow-sm');
-          btn.classList.remove('text-slate-700', 'dark:text-zinc-200');
-
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-          document.getElementById(`tab-${tab}`).classList.remove('hidden');
-
-          // Cerrar automáticamente el mini menú para despejar la pantalla
           setMiniMenuOpen(false);
-
-          if (tab === 'training') {
-            renderChallengeUI();
-          } else {
-            updateTargetHintOnPcb();
-          }
+          enterCardScreen(tab);
         });
       });
 
-      // Alternar modo de pulsador (Único vs Botones separados) desde consola o mini menú
+      // Modos de pulsador
       document.getElementById('modeSingleKeyBtn').addEventListener('click', () => setInputMode('single'));
       document.getElementById('modeDualKeyBtn').addEventListener('click', () => setInputMode('dual'));
-      document.getElementById('menuModeSingleBtn').addEventListener('click', () => setInputMode('single'));
-      document.getElementById('menuModeDualBtn').addEventListener('click', () => setInputMode('dual'));
+      document.getElementById('homeModeSingleBtn').addEventListener('click', () => setInputMode('single'));
+      document.getElementById('homeModeDualBtn').addEventListener('click', () => setInputMode('dual'));
 
-      // Alternar visibilidad de botones de esquinas inferiores (Auto / Siempre ON / Ocultos)
-      document.getElementById('toggleCornerPadBtn').addEventListener('click', () => {
-        if (state.cornerPadMode === 'auto') state.cornerPadMode = 'always';
-        else if (state.cornerPadMode === 'always') state.cornerPadMode = 'hidden';
-        else state.cornerPadMode = 'auto';
-        updateCornerPadVisibility();
-      });
-
-      // Controles auxiliares del mensaje decodificado (consola y barra inferior móvil)
+      // Controles del mensaje decodificado
       document.getElementById('addSpaceBtn').addEventListener('click', () => appendDecodedChar(' '));
-      document.getElementById('cornerSpaceBtn').addEventListener('click', () => {
-        triggerHapticFeedback(10);
-        appendDecodedChar(' ');
-      });
       document.getElementById('backspaceBtn').addEventListener('click', () => {
-        state.decodedText = state.decodedText.slice(0, -1);
-        renderDecodedOutput();
-      });
-      document.getElementById('cornerBackspaceBtn').addEventListener('click', () => {
-        triggerHapticFeedback(10);
         state.decodedText = state.decodedText.slice(0, -1);
         renderDecodedOutput();
       });
@@ -2119,41 +2011,55 @@
       });
 
       document.getElementById('replayActiveLetterBtn').addEventListener('click', () => {
-        if (state.activeLetter) {
-          inspectAndPlayLetter(state.activeLetter);
-        } else {
-          inspectAndPlayLetter('E');
-        }
+        inspectAndPlayLetter(state.activeLetter || 'E');
       });
 
-      // Sliders de calibración sincronizados entre consola y mini menú
+      // Sliders sincronizados
       function syncDashThreshold(val) {
         state.dashThreshold = Number(val);
         dashSlider.value = state.dashThreshold;
-        menuDashSlider.value = state.dashThreshold;
+        homeDashSlider.value = state.dashThreshold;
         document.getElementById('dashThresholdVal').textContent = `${state.dashThreshold} ms`;
-        document.getElementById('menuDashThresholdVal').textContent = `${state.dashThreshold} ms`;
+        document.getElementById('homeDashThresholdVal').textContent = `${state.dashThreshold} ms`;
         saveState();
       }
       dashSlider.addEventListener('input', e => syncDashThreshold(e.target.value));
-      menuDashSlider.addEventListener('input', e => syncDashThreshold(e.target.value));
+      homeDashSlider.addEventListener('input', e => syncDashThreshold(e.target.value));
 
-      pauseSlider.addEventListener('input', e => {
-        state.letterPause = Number(e.target.value);
+      function syncLetterPause(val) {
+        state.letterPause = Number(val);
+        pauseSlider.value = state.letterPause;
+        homePauseSlider.value = state.letterPause;
         document.getElementById('letterPauseVal').textContent = `${state.letterPause} ms`;
+        document.getElementById('homeLetterPauseVal').textContent = `${state.letterPause} ms`;
         saveState();
-      });
-      freqSlider.addEventListener('input', e => {
-        state.toneFreq = Number(e.target.value);
-        document.getElementById('toneFreqVal').textContent = `${state.toneFreq} Hz`;
-        saveState();
-      });
+      }
+      pauseSlider.addEventListener('input', e => syncLetterPause(e.target.value));
+      homePauseSlider.addEventListener('input', e => syncLetterPause(e.target.value));
 
-      // Controles de Tema y Silencio
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      function syncToneFreq(val) {
+        state.toneFreq = Number(val);
+        freqSlider.value = state.toneFreq;
+        homeFreqSlider.value = state.toneFreq;
+        document.getElementById('toneFreqVal').textContent = `${state.toneFreq} Hz`;
+        document.getElementById('homeToneFreqVal').textContent = `${state.toneFreq} Hz`;
+        saveState();
+      }
+      freqSlider.addEventListener('input', e => syncToneFreq(e.target.value));
+      homeFreqSlider.addEventListener('input', e => syncToneFreq(e.target.value));
+
+      // Tema y audio
+      function toggleAppTheme() {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyTheme();
         saveState();
+      }
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleAppTheme);
+      document.getElementById('homeThemeBtn').addEventListener('click', toggleAppTheme);
+
+      document.getElementById('homeAudioBtn').addEventListener('click', () => {
+        startTone();
+        setTimeout(() => stopTone(), 160);
       });
 
       document.getElementById('muteToggleBtn').addEventListener('click', () => {
@@ -2164,49 +2070,47 @@
         document.getElementById('muteBtnText').textContent = state.isMuted ? 'Silenciado' : 'Audio ON';
       });
 
-      // Eventos de Entrenamiento
-      document.querySelectorAll('.level-btn').forEach(btn => {
+      // Eventos de la Academia Gamificada
+      document.querySelectorAll('.level-select-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          document.querySelectorAll('.level-select-btn').forEach(b => {
+            b.classList.remove('bg-amber-500/15', 'border-amber-500', 'text-amber-700', 'dark:text-amber-300');
+            b.classList.add('border-slate-200', 'dark:border-zinc-800');
+          });
+          btn.classList.add('bg-amber-500/15', 'border-amber-500', 'text-amber-700', 'dark:text-amber-300');
+          btn.classList.remove('border-slate-200', 'dark:border-zinc-800');
           state.trainingLevel = Number(btn.getAttribute('data-level'));
-          document.querySelectorAll('.level-btn').forEach(b => {
-            b.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-500');
-            b.classList.add('border-slate-200', 'dark:border-zinc-700', 'bg-slate-50', 'dark:bg-zinc-800/60');
-          });
-          btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-500');
-          btn.classList.remove('border-slate-200', 'dark:border-zinc-700', 'bg-slate-50', 'dark:bg-zinc-800/60');
-          generateNewChallenge();
+          pickNextChallenge();
         });
       });
 
-      document.querySelectorAll('.challenge-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.challengeMode = btn.getAttribute('data-challenge');
-          document.querySelectorAll('.challenge-mode-btn').forEach(b => {
-            b.className = 'challenge-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
-          });
-          btn.className = 'challenge-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900';
-          generateNewChallenge();
-        });
+      document.getElementById('challengeTransmitModeBtn').addEventListener('click', () => {
+        state.challengeMode = 'transmit';
+        document.getElementById('challengeTransmitModeBtn').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 transition';
+        document.getElementById('challengeListenModeBtn').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 transition';
+        renderChallengeUI();
       });
 
-      document.getElementById('playChallengeAudioBtn').addEventListener('click', () => {
-        const ch = getCurrentTrainingTargetChar();
-        if (ch) inspectAndPlayLetter(ch);
+      document.getElementById('challengeListenModeBtn').addEventListener('click', () => {
+        state.challengeMode = 'listen';
+        document.getElementById('challengeListenModeBtn').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 transition';
+        document.getElementById('challengeTransmitModeBtn').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 transition';
+        renderChallengeUI();
+        playCurrentChallengeAudio();
       });
 
-      document.getElementById('toggleHintBtn').addEventListener('click', () => {
+      document.getElementById('togglePcbHintBtn').addEventListener('click', () => {
         state.showHintOnPcb = !state.showHintOnPcb;
-        updateTargetHintOnPcb();
-        showToast(state.showHintOnPcb ? 'Guía visual activada en la tarjeta PCB' : 'Guía visual oculta');
+        if (!state.showHintOnPcb) clearPcbHighlights();
+        renderChallengeUI();
       });
 
-      document.getElementById('skipChallengeBtn').addEventListener('click', () => {
-        generateNewChallenge();
-      });
+      document.getElementById('playChallengeAudioBtn').addEventListener('click', playCurrentChallengeAudio);
+      document.getElementById('skipChallengeBtn').addEventListener('click', pickNextChallenge);
 
       // Eventos del Traductor Bidireccional
       const plainInput = document.getElementById('plainTextInput');
-      const morseInput = document.getElementById('morseTextInput');
+      const morseInput = document.getElementById('morseCodeInput');
 
       plainInput.addEventListener('input', () => {
         morseInput.value = textToMorse(plainInput.value);
@@ -2216,53 +2120,58 @@
         plainInput.value = morseToText(morseInput.value);
       });
 
-      document.querySelectorAll('.quick-phrase-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const phrase = btn.getAttribute('data-phrase');
-          plainInput.value = phrase;
-          morseInput.value = textToMorse(phrase);
-          playMorseSequenceText(phrase);
-        });
-      });
-
       wpmSlider.addEventListener('input', e => {
         state.wpm = Number(e.target.value);
         document.getElementById('wpmDisplay').textContent = `${state.wpm} WPM`;
         saveState();
       });
 
-      document.getElementById('playTranslationBtn').addEventListener('click', () => {
-        const text = plainInput.value.trim() || 'SOS';
-        if (!plainInput.value.trim()) {
-          plainInput.value = 'SOS';
-          morseInput.value = textToMorse('SOS');
+      document.getElementById('playTranslatedMorseBtn').addEventListener('click', () => {
+        const morseToPlay = morseInput.value.trim() || textToMorse(plainInput.value);
+        if (!morseToPlay) {
+          showToast('Escribe texto o código Morse para reproducir');
+          return;
         }
-        playMorseSequenceText(text);
+        morseInput.value = morseToPlay;
+        playMorseString(morseToPlay, letter => setActiveLetterInfo(letter));
       });
 
-      document.getElementById('stopTranslationBtn').addEventListener('click', () => {
-        stopPlayback();
+      document.getElementById('stopTranslatedMorseBtn').addEventListener('click', stopPlayback);
+
+      document.getElementById('presetSosBtn').addEventListener('click', () => {
+        plainInput.value = 'SOS';
+        morseInput.value = textToMorse('SOS');
+        playMorseString(morseInput.value, letter => setActiveLetterInfo(letter));
       });
 
       document.getElementById('copyMorseBtn').addEventListener('click', () => {
+        if (!morseInput.value) return;
         morseInput.select();
-        document.execCommand('copy');
-        showToast('Código Morse copiado al portapapeles');
+        try {
+          document.execCommand('copy');
+          showToast('Código Morse copiado al portapapeles');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente');
+        }
       });
 
       // Reiniciar progreso guardado
-      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      function resetAllProgress() {
         state.masteredLetters.clear();
         state.achievements.clear();
         state.score = 0;
         state.streak = 0;
-        dom.masteredCountBadge.textContent = '0';
+        if (dom.masteredCountBadge) dom.masteredCountBadge.textContent = '0';
+        const homeCountEl = document.getElementById('homeMasteredCount');
+        if (homeCountEl) homeCountEl.textContent = '0';
         updateTrainingStats();
         renderAlphabetReferenceGrid();
         renderAchievements();
         saveState();
         showToast('Progreso reiniciado correctamente');
-      });
+      }
+      document.getElementById('resetProgressBtn').addEventListener('click', resetAllProgress);
+      document.getElementById('homeResetProgressBtn').addEventListener('click', resetAllProgress);
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
