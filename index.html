@@ -97,6 +97,24 @@
       background: radial-gradient(circle at center, rgba(57, 255, 20, 0.16) 0%, transparent 72%);
       border-color: rgba(57, 255, 20, 0.25);
     }
+    /* Estabilidad milimétrica para el botón central ((O)) en SVG */
+    #pcbKeyButton {
+      touch-action: manipulation;
+      outline: none;
+    }
+    #pcbKeyCap {
+      transform-box: view-box;
+      transform-origin: 176px 494px;
+      transition: transform 0.07s ease, fill 0.07s ease;
+    }
+    #pcbKeyButton.pcb-key-pressed #pcbKeyCap {
+      transform: scale(0.84);
+      fill: #39ff14;
+    }
+    #pcbKeyButton.pcb-key-pressed #pcbKeyRing {
+      stroke: #4ade80;
+      filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.9));
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300 font-sans">
@@ -411,15 +429,15 @@
               <!-- Capa dinámica de nodos LED y etiquetas A-Z -->
               <g id="pcbNodesLayer"></g>
 
-              <!-- Botón táctil inferior integrado ((O)) -->
+              <!-- Botón táctil inferior integrado ((O)) fijo y de alta precisión -->
               <g id="pcbKeyButton" class="cursor-pointer" role="button" tabindex="0" aria-label="Pulsador de señal Morse">
-                <circle cx="176" cy="494" r="36" fill="transparent" />
-                <path d="M 157 480 A 21 21 0 0 0 157 508" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
-                <path d="M 149 473 A 30 30 0 0 0 149 515" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
-                <path d="M 195 480 A 21 21 0 0 1 195 508" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
-                <path d="M 203 473 A 30 30 0 0 1 203 515" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
-                <circle id="pcbKeyRing" cx="176" cy="494" r="13.5" fill="#18181b" stroke="#f4f4f6" stroke-width="3.2" />
-                <circle id="pcbKeyCap" cx="176" cy="494" r="8.5" fill="url(#keyCapGrad)" />
+                <circle cx="176" cy="494" r="44" fill="transparent" />
+                <path class="pointer-events-none" d="M 157 480 A 21 21 0 0 0 157 508" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <path class="pointer-events-none" d="M 149 473 A 30 30 0 0 0 149 515" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <path class="pointer-events-none" d="M 195 480 A 21 21 0 0 1 195 508" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <path class="pointer-events-none" d="M 203 473 A 30 30 0 0 1 203 515" fill="none" stroke="#f4f4f6" stroke-width="3.2" stroke-linecap="round" />
+                <circle id="pcbKeyRing" class="pointer-events-none" cx="176" cy="494" r="13.5" fill="#18181b" stroke="#f4f4f6" stroke-width="3.2" />
+                <circle id="pcbKeyCap" class="pointer-events-none" cx="176" cy="494" r="8.5" fill="url(#keyCapGrad)" />
               </g>
             </svg>
 
@@ -1310,8 +1328,11 @@
     }
 
     function setKeyVisualState(pressed) {
+      if (dom.pcbKeyButton) {
+        dom.pcbKeyButton.classList.toggle('pcb-key-pressed', pressed);
+      }
+
       const elements = [
-        dom.pcbKeyButton,
         dom.bigMorseBtn,
         dom.trainingKeyBtn,
         dom.cornerLeftSingleBtn,
